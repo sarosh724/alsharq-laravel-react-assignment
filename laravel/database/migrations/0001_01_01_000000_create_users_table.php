@@ -16,18 +16,12 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('email')->unique();
-            $table->string('phone')->unique();
+            $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
-            $table->text('image')->nullable();
-            $table->unsignedBigInteger('status')->default(1);
-            $table->timestamp('created_at')
-                ->default(DB::raw('CURRENT_TIMESTAMP'));
-            $table->timestamp('updated_at')
-                ->default(DB::raw('CURRENT_TIMESTAMP on update CURRENT_TIMESTAMP'));
-            $table->timestamp('deleted_at')->nullable();
+            $table->rememberToken();
+            $table->softDeletes();
+            $table->timestamps();
 
-            $table->index('status');
-            $table->foreign('status')->references('id')->on('user_statuses');
         });
 
         Schema::create('password_reset_tokens', function (Blueprint $table) {

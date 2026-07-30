@@ -28,22 +28,18 @@ class LoginRequest extends FormRequest
     public function rules()
     {
         return [
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
         ];
     }
 
-    public function attributes()
+    protected function failedValidation(ValidationValidator $validator)
     {
-        return [
-        ];
+        throw new HttpResponseException(
+            response()->json([
+                'status' => 422,
+                'message' => $validator->errors()->first(),
+            ], 200)
+        );
     }
-
-    // protected function failedValidation(ValidationValidator $validator)
-    // {
-    //     throw new HttpResponseException(
-    //         response()->json([
-    //             'status' => 422,
-    //             'message' => $validator->errors()->first(),
-    //         ], 200)
-    //     );
-    // }
 }

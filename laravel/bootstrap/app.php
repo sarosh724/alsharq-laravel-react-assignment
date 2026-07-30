@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Middleware\SetApiLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -15,20 +14,15 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->prepend(\App\Http\Middleware\InjectSanctumToken::class);
-    $middleware->web(append: [
-        \App\Http\Middleware\SetLocale::class,
-    ]);
     $middleware->alias([
-        'locale' => SetApiLocale::class,
-        'auth.basic.api' => \App\Http\Middleware\BasicAuth::class,
+        'permission' => \App\Http\Middleware\CheckPermission::class,
     ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
     $exceptions->render(function (AuthenticationException $e, Request $request) {
         if ($request->expectsJson() || $request->is('api/*')) {
             return response()->json([
-                'status'  => 500,
+                'status'  => 401,
                 'message' => 'You are not authenticated. Please provide a valid token.',
             ], 200);
         }
