@@ -23,8 +23,7 @@ vite.config.js
 *.ntvs*
 *.njsproj
 *.sln
-*.sw?
-/public/assets/libs/
+*.sw?   
 
 
 #Docker files
