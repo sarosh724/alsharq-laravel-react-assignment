@@ -24,5 +24,13 @@ class RepositoryServiceProvider extends ServiceProvider
             'App\Interfaces\PermissionInterface',
             'App\Repositories\PermissionRepository'
         );
+        $this->app->bind(
+            'App\Interfaces\MenuInterface',
+            'App\Repositories\MenuRepository'
+        );
+        $this->app->bind(
+            'App\Interfaces\PageInterface',
+            'App\Repositories\PageRepository'
+        );
     }
 }

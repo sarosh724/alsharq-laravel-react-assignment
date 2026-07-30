@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\API\V1\AuthController;
+use App\Http\Controllers\API\V1\MenuController;
+use App\Http\Controllers\API\V1\PageController;
 use App\Http\Controllers\API\V1\PermissionController;
 use App\Http\Controllers\API\V1\RoleController;
 use App\Http\Controllers\API\V1\UserController;
@@ -34,5 +36,21 @@ Route::prefix('v1')->group(function () {
         Route::post('permissions', [PermissionController::class, 'store'])->middleware('permission:permissions.create');
         Route::put('permissions/{id}', [PermissionController::class, 'update'])->middleware('permission:permissions.edit');
         Route::delete('permissions/{id}', [PermissionController::class, 'destroy'])->middleware('permission:permissions.delete');
+
+        // Menus
+        Route::get('menus', [MenuController::class, 'index'])->middleware('permission:pages.list');
+        Route::get('menus/{id}', [MenuController::class, 'show'])->middleware('permission:pages.list');
+        Route::post('menus', [MenuController::class, 'store'])->middleware('permission:pages.create');
+        Route::put('menus/{id}', [MenuController::class, 'update'])->middleware('permission:pages.edit');
+        Route::delete('menus/{id}', [MenuController::class, 'destroy'])->middleware('permission:pages.delete');
+        Route::post('menus/reorder', [MenuController::class, 'reorder'])->middleware('permission:pages.edit');
+
+        // Pages
+        Route::get('pages', [PageController::class, 'index'])->middleware('permission:pages.list');
+        Route::get('pages/{id}', [PageController::class, 'show'])->middleware('permission:pages.list');
+        Route::post('pages', [PageController::class, 'store'])->middleware('permission:pages.create');
+        Route::put('pages/{id}', [PageController::class, 'update'])->middleware('permission:pages.edit'); // POST for multipart file upload
+        Route::delete('pages/{id}', [PageController::class, 'destroy'])->middleware('permission:pages.delete');
+        Route::post('pages/{id}/restore', [PageController::class, 'restore'])->middleware('permission:pages.delete');
     });
 });
