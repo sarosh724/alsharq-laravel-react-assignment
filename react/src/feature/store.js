@@ -7,6 +7,10 @@ import { authApiSlice } from "./api/authApiSlice";
 import { rolesDataApiSlice } from "./api/rolesDataApiSlice";
 import { rootReducer } from "./rootReducer";
 import { permissionsDataApiSlice } from "./api/permissionsDataApiSlice";
+import { usersDataApiSlice } from "./api/userDataApiSlice";
+import { menusDataApiSlice } from "./api/menusDataApiSlice";
+import { pagesDataApiSlice } from "./api/pagesDataApiSlice";
+import { publicDataApiSlice } from "./api/publicDataApiSlice";
 
 
 const persistConfig = {
@@ -24,7 +28,10 @@ export const store = configureStore({
       authApiSlice.middleware,
       rolesDataApiSlice.middleware,
       permissionsDataApiSlice.middleware,
-      // shopDataApiSlice.middleware,
+      usersDataApiSlice.middleware,
+      menusDataApiSlice.middleware,
+      pagesDataApiSlice.middleware,
+      publicDataApiSlice.middleware,
     ),
   devTools: import.meta.env.VITE_APP_ENV !== "PRODUCTION" ? true : false,
 });

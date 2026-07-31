@@ -157,7 +157,7 @@ export default function TopBar() {
 
             <div className="d-block d-lg-none py-9 py-xl-0">
               <img
-                src="/assets/images/logos/logo.svg"
+                src="/assets/images/logos/logo.png"
                 alt="matdash-img"
                 style={{ width: "50%" }}
               />
@@ -302,13 +302,13 @@ export default function TopBar() {
               </li>
               <li className="nav-item d-none d-xl-flex align-items-center">
                 <Link to="/" className="text-nowrap nav-link">
-                  <img src="/assets/images/logos/logo.svg" alt="matdash-img" />
+                  <img src="/assets/images/logos/logo.png" alt="matdash-img" />
                 </Link>
               </li>
             </ul>
             <div className="d-block d-xl-none">
               <Link to="/" className="text-nowrap nav-link">
-                <img src="/assets/images/logos/logo.svg" alt="matdash-img" />
+                <img src="/assets/images/logos/logo.png" alt="matdash-img" />
               </Link>
             </div>
             <Link

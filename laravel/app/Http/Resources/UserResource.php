@@ -14,7 +14,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'role' => new RoleResource($this->whenLoaded('role')),
-            'created_at' => $this->created_at,
+            'created_at' => showdate($this->created_at),
         ];
     }
 }

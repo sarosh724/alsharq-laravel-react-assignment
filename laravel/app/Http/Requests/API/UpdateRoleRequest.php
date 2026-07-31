@@ -26,9 +26,9 @@ class UpdateRoleRequest extends FormRequest
     {
         throw new HttpResponseException(
             response()->json([
-                'status' => 422,
+                'status' => false,
                 'message' => $validator->errors()->first(),
-            ], 200)
+            ], 422)
         );
     }
 }

@@ -46,13 +46,18 @@ export default function Header() {
     } else if (
       [
         "roles",
-        "createRole",
-        "employees",
-        "createEmployee",
-        "viewEmployee",
+        "users",
       ].includes(currentPath)
     ) {
       targetMenuModule = "mini-2";
+    }
+    else if (
+      [
+        "menus",
+        "pages",
+      ].includes(currentPath)
+    ) {
+      targetMenuModule = "mini-3";
     }
 
     handleMiniNavClick(targetMenuModule);
@@ -134,6 +139,24 @@ export default function Header() {
                     >
                       <iconify-icon
                         icon="solar:user-linear"
+                        class="fs-7"
+                      ></iconify-icon>
+                    </a>
+                  </li>
+                  <li
+                    className="mini-nav-item"
+                    id="mini-3"
+                    onClick={() => handleMiniNavClick("mini-3")}
+                  >
+                    <a
+                      data-bs-toggle="tooltip"
+                      data-bs-custom-class="custom-tooltip"
+                      data-bs-placement="right"
+                      data-bs-title="Pages/Menu Master"
+                      className="mini-nav-item"
+                    >
+                      <iconify-icon
+                        icon="solar:document-linear"
                         class="fs-7"
                       ></iconify-icon>
                     </a>

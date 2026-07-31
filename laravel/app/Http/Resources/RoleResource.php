@@ -13,6 +13,7 @@ class RoleResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'created_at' => showDate($this->created_at),
             'permissions' => PermissionResource::collection($this->whenLoaded('permissions')),
         ];
     }

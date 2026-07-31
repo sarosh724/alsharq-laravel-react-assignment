@@ -8,6 +8,13 @@ import { NotFound } from "../pages/not_found";
 import { Role } from "../pages/roles";
 import WebLoader from '../components/webLoader';
 import DashboardLayout from '../components/layout/dashboard_layout'
+import { User } from "../pages/users";
+import Menu from "../pages/menus/menu";
+import { Page } from "../pages/pages";
+import PublicLayout from "../pages/public/publicLayout";
+import PublicHome from "../pages/public/publicHome";
+import PublicMenuPages from "../pages/public/publicMenuPages";
+import PublicPageView from "../pages/public/publicPageView";
 
 const router = createBrowserRouter([
   {
@@ -32,6 +39,15 @@ const router = createBrowserRouter([
         ),
       },
       {
+        path: "/public",
+        element: <PublicLayout />,
+        children: [
+          { index: true, element: <PublicHome /> },
+          { path: "menu/:slug", element: <PublicMenuPages /> },
+          { path: "pages/:slug", element: <PublicPageView /> },
+        ],
+      },
+      {
         path: "/",
         element: <DashboardLayout />, // Use DashboardLayout for protected routes
         children: [
@@ -48,6 +64,30 @@ const router = createBrowserRouter([
             element: (
               <ProtectedRoute>
                 <Role />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/users",
+            element: (
+              <ProtectedRoute>
+                <User />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/menus",
+            element: (
+              <ProtectedRoute>
+                <Menu />
+              </ProtectedRoute>
+            ),
+          },
+          {
+            path: "/pages",
+            element: (
+              <ProtectedRoute>
+                <Page />
               </ProtectedRoute>
             ),
           },

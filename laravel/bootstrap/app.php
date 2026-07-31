@@ -8,23 +8,24 @@ use Illuminate\Auth\AuthenticationException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
-        web: __DIR__.'/../routes/web.php',
+        web: __DIR__ . '/../routes/web.php',
         api: __DIR__ . '/../routes/api.php',
-        commands: __DIR__.'/../routes/console.php',
+        commands: __DIR__ . '/../routes/console.php',
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-    $middleware->alias([
-        'permission' => \App\Http\Middleware\CheckPermission::class,
-    ]);
+        $middleware->alias([
+            'permission' => \App\Http\Middleware\CheckPermission::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-    $exceptions->render(function (AuthenticationException $e, Request $request) {
-        if ($request->expectsJson() || $request->is('api/*')) {
-            return response()->json([
-                'status'  => 401,
-                'message' => 'You are not authenticated. Please provide a valid token.',
-            ], 200);
-        }
-    });
+        $exceptions->render(function (AuthenticationException $e, Request $request) {
+            if ($request->expectsJson() || $request->is('api/*')) {
+                return response()->json([
+                    'status'  => false,
+                    'message' => 'You are not authenticated. Please provide a valid token.',
+                    'data'    => null,
+                ], 401);
+            }
+        });
     })->create();

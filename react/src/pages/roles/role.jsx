@@ -355,7 +355,6 @@ export default function Role() {
 
             <Table
               headCells={[
-                { key: "sel_id", label: "#", align: "left" },
                 { key: "name", label: "Role Name", align: "left" },
                 {
                   key: "permissions_count",

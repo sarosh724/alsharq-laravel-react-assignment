@@ -5,11 +5,12 @@ import appConfig from "./slice/appConfigSlice";
 import commonState from "./slice/commonSlice";
 import { authApiSlice } from "./api/authApiSlice";
 import { permissionsDataApiSlice } from "./api/permissionsDataApiSlice";
-
 import { rolesDataApiSlice } from "./api/rolesDataApiSlice";
+import { usersDataApiSlice } from "./api/userDataApiSlice";
+import { menusDataApiSlice } from "./api/menusDataApiSlice";
+import { pagesDataApiSlice } from "./api/pagesDataApiSlice"
+import { publicDataApiSlice } from "./api/publicDataApiSlice";
 
-// import { categoriesDataApiSlice } from "./api/categoriesDataApiSlice";
-// import { subCategoriesDataApiSlice } from "./api/subCategoriesDataApiSlice";
 
 const appReducer = combineReducers({
   authState,
@@ -18,9 +19,10 @@ const appReducer = combineReducers({
   [authApiSlice.reducerPath]: authApiSlice.reducer,
   [rolesDataApiSlice.reducerPath]: rolesDataApiSlice.reducer,
   [permissionsDataApiSlice.reducerPath]: permissionsDataApiSlice.reducer,
-  // [categoriesDataApiSlice.reducerPath]: categoriesDataApiSlice.reducer,
-  // [subCategoriesDataApiSlice.reducerPath]: subCategoriesDataApiSlice.reducer,
-  // [childCategoriesDataApiSlice.reducerPath]:
+  [usersDataApiSlice.reducerPath]: usersDataApiSlice.reducer,
+  [menusDataApiSlice.reducerPath]: menusDataApiSlice.reducer,
+  [pagesDataApiSlice.reducerPath]: pagesDataApiSlice.reducer,
+  [publicDataApiSlice.reducerPath]: publicDataApiSlice.reducer,
 });
 
 export const rootReducer = (state, action) => {

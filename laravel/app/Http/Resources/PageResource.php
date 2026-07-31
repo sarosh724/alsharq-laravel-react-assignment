@@ -16,13 +16,13 @@ class PageResource extends JsonResource
             'title' => $this->title,
             'slug' => $this->slug,
             'body' => $this->body,
-            'cover_image' => $this->cover_image ? Storage::disk('public')->url($this->cover_image) : null,
+            'cover_image' => $this->cover_image ? url($this->cover_image) : null,
             'status' => $this->status,
-            'publish_date' => $this->publish_date,
+            'publish_date' => showDateTime($this->publish_date),
             'created_by' => $this->whenLoaded('creator', fn() => $this->creator?->name),
             'updated_by' => $this->whenLoaded('updater', fn() => $this->updater?->name),
             'deleted_at' => $this->deleted_at,
-            'created_at' => $this->created_at,
+            'created_at' => showDate($this->created_at),
         ];
     }
 }

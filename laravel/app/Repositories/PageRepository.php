@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use App\Interfaces\PageInterface;
 use App\Models\Page;
+use App\Traits\ImageTrait;
 use Exception;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Log;
@@ -12,12 +13,14 @@ use Illuminate\Support\Str;
 
 class PageRepository implements PageInterface
 {
+    use ImageTrait;
     public function __construct(protected Page $model) {}
 
     public function all(array $filters = []): LengthAwarePaginator
     {
         return $this->baseQuery($filters)
             ->with(['menu', 'creator', 'updater'])
+            ->when($filters['include_trashed'] ?? false, fn($q) => $q->withTrashed())
             ->latest()
             ->paginate($filters['per_page'] ?? 15);
     }
@@ -47,7 +50,10 @@ class PageRepository implements PageInterface
             $data['slug'] = $this->uniqueSlug($data['title']);
 
             if (isset($data['cover_image'])) {
-                $data['cover_image'] = Storage::disk('public')->put('pages', $data['cover_image']);
+                    $response = $this->uploadImage($data['cover_image'], 'pages');
+                    if ($response['status']) {
+                    $data['cover_image'] = $response['path'];
+                }
             }
 
             return $this->model->create($data);

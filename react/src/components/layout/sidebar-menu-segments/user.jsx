@@ -36,42 +36,20 @@ export default function UserMenuSegment({
               <a
                 className={`sidebar-link 
                       ${
-                        ["create-user"].includes(currentPath) ? "active" : ""
+                        ["users"].includes(currentPath) ? "active" : ""
                       }`}
-                onClick={handleNavigation("/createEmplcreate-useryee")}
+                onClick={handleNavigation("/users")}
                 data-bs-toggle="tooltip"
                 data-bs-custom-class="custom-tooltip"
                 data-bs-placement="right"
-                data-bs-title="Create USer"
+                data-bs-title="User"
               >
                 <iconify-icon
                   icon="solar:user-plus-linear"
                   class="fs-7"
                 ></iconify-icon>
                 <span className="icon-small"></span>
-                Create User
-              </a>
-            </li>
-            <li className="sidebar-item">
-              <a
-                className={`sidebar-link 
-                      ${
-                        ["users", "viwe-user"].includes(currentPath)
-                          ? "active"
-                          : ""
-                      }`}
-                onClick={handleNavigation("/users")}
-                data-bs-toggle="tooltip"
-                data-bs-custom-class="custom-tooltip"
-                data-bs-placement="right"
-                data-bs-title="All Users Listing"
-              >
-                <iconify-icon
-                  icon="solar:user-check-linear"
-                  class="fs-7"
-                ></iconify-icon>
-                <span className="icon-small"></span>
-                Users
+                User
               </a>
             </li>
           </li>

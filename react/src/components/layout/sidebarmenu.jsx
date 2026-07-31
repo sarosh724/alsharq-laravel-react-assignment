@@ -5,6 +5,7 @@ import useThemeSettings from "../../hooks/useThemeSettings";
 import UseBootstrapTooltips from "../custom/use_bootstrap_tooltips";
 import DashboardMenuSegment from "./sidebar-menu-segments/dashboard";
 import UserMenuSegment from "./sidebar-menu-segments/user";
+import PageMenuSegment from "./sidebar-menu-segments/page";
 
 export default function SideBarMenu() {
   UseBootstrapTooltips();
@@ -60,6 +61,10 @@ export default function SideBarMenu() {
         {/* DASHBOARD SEGMENT ENDS */}
         {/* ********************************************************************************** */}
         <UserMenuSegment
+          currentPath={currentPath}
+          handleNavigation={handleNavigation}
+        />
+        <PageMenuSegment
           currentPath={currentPath}
           handleNavigation={handleNavigation}
         />

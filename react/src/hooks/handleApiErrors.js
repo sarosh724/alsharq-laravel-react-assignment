@@ -2,52 +2,43 @@ import { toast } from "react-toastify";
 
 // utils/errorHandler.js
 export const handleApiErrors = (error) => {
+  // Network / no response
   if (!error) {
     toast.error("Network error. Please try again later.", {
       position: "top-right",
-      autoClose: 3000, // in milliseconds
+      autoClose: 3000,
       hideProgressBar: false,
       closeOnClick: true,
       pauseOnHover: true,
       draggable: true,
-      progress: undefined,
     });
-  }
-  if (error.data?.status == 500 && error?.status == 401) {
-    const error_status = error.data?.status;
-    alert(error_status);
-  }
-  if (error?.status == 422) {
-    const error_status = error.data?.status;
-    if (error_status == 400 || error_status == 401) {
-      let err_list = error.data.errors;
-      if (err_list.length > 0) {
-        err_list.forEach((erro) => {
-          toast.error(erro.message, {
-            position: "top-right",
-            autoClose: 3000, // in milliseconds
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            progress: undefined,
-          });
-        });
-      }
-    }
+    return;
   }
 
-  if (error?.status == 400 || error?.status == 404 || error?.status == 307) {
-    if (error.data.message != "") {
-      toast.error(error.data.message, {
-        position: "top-right",
-        autoClose: 3000, // in milliseconds
-        hideProgressBar: false,
-        closeOnClick: true,
-        pauseOnHover: true,
-        draggable: true,
-        progress: undefined,
-      });
-    }
+  // Validation error from Laravel (your failedValidation)
+  if (error?.status === 422) {
+    const message = error.data?.message || "Validation failed";
+    toast.error(message, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    });
+    return;
+  }
+
+  // Optional: other common statuses (keep or remove as you like)
+  if ([400, 401, 403, 404, 500].includes(error?.status)) {
+    const message = error.data?.message || "Something went wrong";
+    toast.error(message, {
+      position: "top-right",
+      autoClose: 3000,
+      hideProgressBar: false,
+      closeOnClick: true,
+      pauseOnHover: true,
+      draggable: true,
+    });
   }
 };

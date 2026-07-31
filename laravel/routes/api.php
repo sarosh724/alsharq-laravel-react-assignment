@@ -4,6 +4,7 @@ use App\Http\Controllers\API\V1\AuthController;
 use App\Http\Controllers\API\V1\MenuController;
 use App\Http\Controllers\API\V1\PageController;
 use App\Http\Controllers\API\V1\PermissionController;
+use App\Http\Controllers\API\V1\PublicPageController;
 use App\Http\Controllers\API\V1\RoleController;
 use App\Http\Controllers\API\V1\UserController;
 use Illuminate\Support\Facades\Route;
@@ -49,8 +50,12 @@ Route::prefix('v1')->group(function () {
         Route::get('pages', [PageController::class, 'index'])->middleware('permission:pages.list');
         Route::get('pages/{id}', [PageController::class, 'show'])->middleware('permission:pages.list');
         Route::post('pages', [PageController::class, 'store'])->middleware('permission:pages.create');
-        Route::put('pages/{id}', [PageController::class, 'update'])->middleware('permission:pages.edit'); // POST for multipart file upload
+        Route::put('pages/{id}', [PageController::class, 'update'])->middleware('permission:pages.edit'); 
         Route::delete('pages/{id}', [PageController::class, 'destroy'])->middleware('permission:pages.delete');
         Route::post('pages/{id}/restore', [PageController::class, 'restore'])->middleware('permission:pages.delete');
     });
+
+    Route::get('public/menus', [PublicPageController::class, 'menus']);
+    Route::get('public/pages', [PublicPageController::class, 'index']);
+    Route::get('public/pages/{slug}', [PublicPageController::class, 'show']);
 });
