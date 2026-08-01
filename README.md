@@ -117,9 +117,6 @@ php artisan migrate
 # seed roles, permissions, an Admin + Moderator user, sample menus and pages
 php artisan db:seed
 
-# create the storage symlink (needed for cover image URLs)
-php artisan storage:link
-
 # serve the API
 php artisan serve
 ```
