@@ -16,7 +16,7 @@ class UserController extends Controller
     use ResponseTrait;
 
     public function __construct(
-        protected UserInterface $userRepository
+        protected UserInterface $userInterface
     ) {}
 
     #[OA\Get(
@@ -86,7 +86,7 @@ class UserController extends Controller
     public function index(Request $request)
     {
         return UserResource::collection(
-            $this->userRepository->all(
+            $this->userInterface->all(
                 $request->only([
                     'search',
                     'role_id',
@@ -160,7 +160,7 @@ class UserController extends Controller
     )]
     public function show(int $id)
     {
-        $user = $this->userRepository->find($id);
+        $user = $this->userInterface->find($id);
 
         return $user
             ? new UserResource($user)
@@ -261,7 +261,7 @@ class UserController extends Controller
     )]
     public function store(StoreUserRequest $request)
     {
-        $user = $this->userRepository->create(
+        $user = $this->userInterface->create(
             $request->validated()
         );
 
@@ -377,7 +377,7 @@ class UserController extends Controller
         UpdateUserRequest $request,
         int $id
     ) {
-        $user = $this->userRepository->update(
+        $user = $this->userInterface->update(
             $id,
             $request->validated()
         );
@@ -450,7 +450,7 @@ class UserController extends Controller
     )]
     public function destroy(int $id)
     {
-        $this->userRepository->delete($id);
+        $this->userInterface->delete($id);
 
         return $this->jsonResponse(
             true,

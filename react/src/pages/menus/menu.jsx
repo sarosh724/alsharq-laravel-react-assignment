@@ -17,6 +17,7 @@ import { setShowWebLoader } from "../../feature/slice/commonSlice";
 import * as yup from "yup";
 import Modal from "react-bootstrap/Modal";
 import useConfirm from "../../hooks/useConfirm";
+import useHasPermission from "../../hooks/useHasPermission";
 
 const initialValues = {
   name: "",
@@ -27,10 +28,6 @@ const validation = yup.object().shape({
   name: yup.string().required().label("Menu name"),
 });
 
-/**
- * Flattens the nested menu tree into a flat list of
- * { id, parent_id, order } — the exact shape /menus/reorder expects.
- */
 function flattenTree(nodes, parentId = null) {
   return nodes.flatMap((node, index) => [
     { id: node.id, parent_id: parentId, order: index },
@@ -42,6 +39,11 @@ export default function Menu() {
   const dispatch = useDispatch();
   const activePage = "Menus";
   const linkHref = "/dashboard";
+
+  const { hasPermission } = useHasPermission();
+  const canCreate = hasPermission("pages.create");
+  const canEdit = hasPermission("pages.edit");
+  const canDelete = hasPermission("pages.delete");
 
   /* **************** Add Modal ******************* */
   const [showAddModel, setShowAddModel] = useState(false);
@@ -59,13 +61,10 @@ export default function Menu() {
   const { data: menusData, isLoading } = useGetMenusQuery();
   const [localTree, setLocalTree] = useState([]);
 
-  // keep a local editable copy of the tree so drag/reorder feels instant,
-  // while still refetching from server truth via RTK Query tags
   useEffect(() => {
     if (menusData?.data) setLocalTree(menusData.data);
   }, [menusData]);
 
-  // flat list for the parent dropdown in the create/edit form
   const flatMenuOptions = useMemo(() => {
     const flat = [];
     const walk = (nodes, depth = 0) => {
@@ -109,6 +108,7 @@ export default function Menu() {
   });
 
   const onEditMenuHandler = (node) => {
+    if (!canEdit) return;
     setEditValues({
       id: node.id,
       name: node.name,
@@ -148,6 +148,7 @@ export default function Menu() {
   const [handleDeleteMenuApi] = useDeleteMenuMutation();
 
   const onDeleteMenuHandler = async (id) => {
+    if (!canDelete) return;
     const confirmed = await showSimpleConfirm();
     if (confirmed) {
       try {
@@ -180,7 +181,6 @@ export default function Menu() {
     }
   };
 
-  // Move a node up/down among its siblings
   const moveSibling = (tree, nodeId, direction) => {
     const clone = structuredClone(tree);
 
@@ -206,19 +206,21 @@ export default function Menu() {
   };
 
   const onMoveUp = (nodeId) => {
+    if (!canEdit) return;
     const updated = moveSibling(localTree, nodeId, "up");
     setLocalTree(updated);
     persistReorder(updated);
   };
 
   const onMoveDown = (nodeId) => {
+    if (!canEdit) return;
     const updated = moveSibling(localTree, nodeId, "down");
     setLocalTree(updated);
     persistReorder(updated);
   };
 
-  // Outdent: move a node up one level, becoming a sibling of its parent
   const onOutdent = (nodeId) => {
+    if (!canEdit) return;
     const clone = structuredClone(localTree);
 
     const findWithParentChain = (nodes, parentChain = []) => {
@@ -236,7 +238,7 @@ export default function Menu() {
     };
 
     const result = findWithParentChain(clone);
-    if (!result || result.parentChain.length === 0) return; // already top-level
+    if (!result || result.parentChain.length === 0) return;
 
     const { nodes, index } = result;
     const [node] = nodes.splice(index, 1);
@@ -256,7 +258,6 @@ export default function Menu() {
     setLocalTree(clone);
     persistReorder(clone);
   };
-
   /* **************** End Reorder ******************* */
 
   /* **************** Web Loader  ******************* */
@@ -278,44 +279,50 @@ export default function Menu() {
             <span className="badge bg-light text-dark ms-2">{node.slug}</span>
           </div>
           <div className="d-flex gap-1">
-            <button
-              className="btn btn-sm btn-outline-secondary"
-              title="Move up"
-              onClick={() => onMoveUp(node.id)}
-              disabled={index === 0 || isReorderLoading}
-            >
-              <i className="ti ti-arrow-up"></i>
-            </button>
-            <button
-              className="btn btn-sm btn-outline-secondary"
-              title="Move down"
-              onClick={() => onMoveDown(node.id)}
-              disabled={index === nodes.length - 1 || isReorderLoading}
-            >
-              <i className="ti ti-arrow-down"></i>
-            </button>
-            {depth > 0 && (
+            {canEdit && (
+              <>
+                <button
+                  className="btn btn-sm btn-outline-secondary"
+                  title="Move up"
+                  onClick={() => onMoveUp(node.id)}
+                  disabled={index === 0 || isReorderLoading}
+                >
+                  <i className="ti ti-arrow-up"></i>
+                </button>
+                <button
+                  className="btn btn-sm btn-outline-secondary"
+                  title="Move down"
+                  onClick={() => onMoveDown(node.id)}
+                  disabled={index === nodes.length - 1 || isReorderLoading}
+                >
+                  <i className="ti ti-arrow-down"></i>
+                </button>
+                {depth > 0 && (
+                  <button
+                    className="btn btn-sm btn-outline-secondary"
+                    title="Outdent (move up a level)"
+                    onClick={() => onOutdent(node.id)}
+                    disabled={isReorderLoading}
+                  >
+                    <i className="ti ti-indent-decrease"></i>
+                  </button>
+                )}
+                <button
+                  className="btn btn-sm bg-primary-subtle text-primary"
+                  onClick={() => onEditMenuHandler(node)}
+                >
+                  Edit
+                </button>
+              </>
+            )}
+            {canDelete && (
               <button
-                className="btn btn-sm btn-outline-secondary"
-                title="Outdent (move up a level)"
-                onClick={() => onOutdent(node.id)}
-                disabled={isReorderLoading}
+                className="btn btn-sm bg-danger-subtle text-danger"
+                onClick={() => onDeleteMenuHandler(node.id)}
               >
-                <i className="ti ti-indent-decrease"></i>
+                Delete
               </button>
             )}
-            <button
-              className="btn btn-sm bg-primary-subtle text-primary"
-              onClick={() => onEditMenuHandler(node)}
-            >
-              Edit
-            </button>
-            <button
-              className="btn btn-sm bg-danger-subtle text-danger"
-              onClick={() => onDeleteMenuHandler(node.id)}
-            >
-              Delete
-            </button>
           </div>
         </div>
         {node.children?.length > 0 && renderTree(node.children, depth + 1)}
@@ -333,15 +340,17 @@ export default function Menu() {
               <h4 className="card-title mb-3">Menu Management</h4>
               <nav aria-label="breadcrumb" className="ms-auto">
                 <ol className="breadcrumb d-flex justify-content-end align-items-center">
-                  <li className="breadcrumb-item" aria-current="page">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={handleAddModelShow}
-                    >
-                      Create New Menu
-                    </button>
-                  </li>
+                  {canCreate && (
+                    <li className="breadcrumb-item" aria-current="page">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleAddModelShow}
+                      >
+                        Create New Menu
+                      </button>
+                    </li>
+                  )}
                 </ol>
               </nav>
             </div>
@@ -357,178 +366,182 @@ export default function Menu() {
       </div>
 
       {/* Create Menu Modal */}
-      <Modal
-        show={showAddModel}
-        onHide={handleAddModelClose}
-        backdrop="static"
-        keyboard={false}
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Create New Menu</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={initialValues}
-            validationSchema={validation}
-            onSubmit={handleSubmitFunction}
-          >
-            {({ handleSubmit }) => (
-              <Form
-                name="menu-create"
-                className="needs-validation"
-                autoComplete="off"
-              >
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="name" className="form-label">
-                          Menu Name:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="name"
-                          id="name"
-                          placeholder="Menu Name *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+      {canCreate && (
+        <Modal
+          show={showAddModel}
+          onHide={handleAddModelClose}
+          backdrop="static"
+          keyboard={false}
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Create New Menu</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={initialValues}
+              validationSchema={validation}
+              onSubmit={handleSubmitFunction}
+            >
+              {({ handleSubmit }) => (
+                <Form
+                  name="menu-create"
+                  className="needs-validation"
+                  autoComplete="off"
+                >
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="name" className="form-label">
+                            Menu Name:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="name"
+                            id="name"
+                            placeholder="Menu Name *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="parent_id" className="form-label">
-                          Parent Menu (optional)
-                        </label>
-                        <FormikField
-                          name="parent_id"
-                          id="parent_id"
-                          className="form-select"
-                          type="select"
-                          placeholder="None — top level"
-                          options={flatMenuOptions}
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="parent_id" className="form-label">
+                            Parent Menu (optional)
+                          </label>
+                          <FormikField
+                            name="parent_id"
+                            id="parent_id"
+                            className="form-select"
+                            type="select"
+                            placeholder="None — top level"
+                            options={flatMenuOptions}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start"
-                    data-bs-dismiss="modal"
-                    onClick={handleAddModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    onClick={handleSubmit}
-                    disabled={isCreateLoading}
-                  >
-                    Create Menu
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start"
+                      data-bs-dismiss="modal"
+                      onClick={handleAddModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      onClick={handleSubmit}
+                      disabled={isCreateLoading}
+                    >
+                      Create Menu
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Create Menu Modal */}
 
       {/* Edit Menu Modal */}
-      <Modal
-        show={showEditModel}
-        onHide={handleEditModelClose}
-        backdrop="static"
-        keyboard={false}
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Update Menu</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={editValues}
-            enableReinitialize
-            validationSchema={validation}
-            onSubmit={menuUpdateFormSubmit}
-          >
-            {({ handleSubmit }) => (
-              <Form
-                name="menu-update"
-                className="needs-validation"
-                autoComplete="off"
-              >
-                <FormikField
-                  type="hidden"
-                  name="id"
-                  id="id"
+      {canEdit && (
+        <Modal
+          show={showEditModel}
+          onHide={handleEditModelClose}
+          backdrop="static"
+          keyboard={false}
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Update Menu</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={editValues}
+              enableReinitialize
+              validationSchema={validation}
+              onSubmit={menuUpdateFormSubmit}
+            >
+              {({ handleSubmit }) => (
+                <Form
+                  name="menu-update"
+                  className="needs-validation"
                   autoComplete="off"
-                  className="form-control"
-                />
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="name" className="form-label">
-                          Menu Name:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="name"
-                          id="name"
-                          placeholder="Menu Name *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+                >
+                  <FormikField
+                    type="hidden"
+                    name="id"
+                    id="id"
+                    autoComplete="off"
+                    className="form-control"
+                  />
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="name" className="form-label">
+                            Menu Name:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="name"
+                            id="name"
+                            placeholder="Menu Name *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="parent_id" className="form-label">
-                          Parent Menu (optional)
-                        </label>
-                        <FormikField
-                          name="parent_id"
-                          id="parent_id"
-                          className="form-select"
-                          type="select"
-                          placeholder="None — top level"
-                          options={flatMenuOptions.filter(
-                            (opt) => opt.value !== editValues.id
-                          )}
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="parent_id" className="form-label">
+                            Parent Menu (optional)
+                          </label>
+                          <FormikField
+                            name="parent_id"
+                            id="parent_id"
+                            className="form-select"
+                            type="select"
+                            placeholder="None — top level"
+                            options={flatMenuOptions.filter(
+                              (opt) => opt.value !== editValues.id
+                            )}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
-                    data-bs-dismiss="modal"
-                    onClick={handleEditModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    onClick={handleSubmit}
-                    disabled={isEditLoading}
-                  >
-                    Update Menu
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
+                      data-bs-dismiss="modal"
+                      onClick={handleEditModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      onClick={handleSubmit}
+                      disabled={isEditLoading}
+                    >
+                      Update Menu
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Edit Menu Modal */}
     </>
   );

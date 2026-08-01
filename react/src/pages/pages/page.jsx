@@ -23,6 +23,7 @@ import useConfirm from "../../hooks/useConfirm";
 import { CKEditor } from "@ckeditor/ckeditor5-react";
 import ClassicEditor from "@ckeditor/ckeditor5-build-classic";
 import Fancybox from "../../components/custom/use_fancy_box";
+import useHasPermission from "../../hooks/useHasPermission";
 
 const STATUS_OPTIONS = [
   { value: "draft", label: "Draft" },
@@ -36,7 +37,6 @@ const validation = yup.object().shape({
   publish_date: yup.string().nullable(),
 });
 
-// flatten the nested menu tree into a dropdown-friendly flat list
 function flattenMenuOptions(nodes, depth = 0) {
   return nodes.flatMap((node) => [
     { value: node.id, label: `${"— ".repeat(depth)}${node.name}` },
@@ -48,6 +48,11 @@ export default function Page() {
   const dispatch = useDispatch();
   const activePage = "Pages";
   const linkHref = "/dashboard";
+
+  const { hasPermission } = useHasPermission();
+  const canCreate = hasPermission("pages.create");
+  const canEdit = hasPermission("pages.edit");
+  const canDelete = hasPermission("pages.delete");
 
   /* **************** Add Modal ******************* */
   const [showAddModel, setShowAddModel] = useState(false);
@@ -81,29 +86,30 @@ export default function Page() {
     search: filterKeywords || undefined,
     menu_id: filterMenuId || undefined,
     status: filterStatus || undefined,
-    include_trashed: showTrashed || undefined,
+    include_trashed: canDelete && showTrashed ? true : undefined,
   });
 
   const pagesList = useMemo(() => {
-  if (!pagesData?.data?.length) {
-    if (currentPage > 1) setCurrentPage((current) => current - 1);
-    return [];
-  }
-  return pagesData.data.map((page) => ({
-    ...page,
-    menu_name: page.menu?.name ?? "-",
-    status_name: page.deleted_at
-      ? "Trashed"
-      : page.status === "published"
-      ? "Published"
-      : "Draft",
-    status_colour: page.deleted_at
-      ? "#FF0000"
-      : page.status === "published"
-      ? "#008000"
-      : "#FFFF00",
-  }));
-}, [currentPage, pagesData]);
+    if (!pagesData?.data?.length) {
+      if (currentPage > 1) setCurrentPage((current) => current - 1);
+      return [];
+    }
+    return pagesData.data.map((page) => ({
+      ...page,
+      menu_name: page.menu?.name ?? "-",
+      status_name: page.deleted_at
+        ? "Trashed"
+        : page.status === "published"
+        ? "Published"
+        : "Draft",
+      status_colour: page.deleted_at
+        ? "#FF0000"
+        : page.status === "published"
+        ? "#008000"
+        : "#eca451",
+    }));
+  }, [currentPage, pagesData]);
+
   const pageMeta = useMemo(
     () => ({
       totalCount: pagesData?.meta?.total,
@@ -150,13 +156,14 @@ export default function Page() {
     useCreatePageMutation();
 
   const handleSubmitFunction = async (values, { resetForm }) => {
+    if (!canCreate) return;
     try {
       const payload = {
         title: values.title,
         body: createBody,
         status: values.status,
         menu_id: values.menu_id || undefined,
-        publish_date: values.publish_date || undefined,
+        publish_date: values.publish_date || '',
         cover_image: createCoverImage || undefined,
       };
 
@@ -192,26 +199,42 @@ export default function Page() {
   const [editCoverImage, setEditCoverImage] = useState(null);
   const [editCoverPreview, setEditCoverPreview] = useState(null);
 
-  const onEditPageHandler = (row) => {
-    setEditValues({
-      id: row.id,
-      title: row.title,
-      status: row.status,
-      menu_id: row.menu?.id || "",
-      publish_date: row.publish_date
-        ? row.publish_date.slice(0, 16) // for datetime-local input
-        : "",
-    });
-    setEditBody(row.body || "");
-    setEditCoverImage(null);
-    setEditCoverPreview(row.cover_image || null);
-    handleEditModelShow();
+const onEditPageHandler = (row) => {
+  if (!canEdit) return;
+
+  const toDateTimeLocal = (dateStr) => {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    if (isNaN(date.getTime())) return ""; 
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
   };
+
+  setEditValues({
+    id: row.id,
+    title: row.title,
+    status: row.status,
+    menu_id: row.menu?.id || "",
+    publish_date: toDateTimeLocal(row.publish_date),
+  });
+
+  setEditBody(row.body || "");
+  setEditCoverImage(null);
+  setEditCoverPreview(row.cover_image || null);
+  handleEditModelShow();
+};
 
   const [handleEditPageApi, { isLoading: isEditLoading }] =
     useEditPageMutation();
 
   const pageUpdateFormSubmit = async (values) => {
+    if (!canEdit) return;
     try {
       const payload = {
         id: values.id,
@@ -250,6 +273,7 @@ export default function Page() {
   const [handleDeletePageApi] = useDeletePageMutation();
 
   const onDeletePageHandler = async (id) => {
+    if (!canDelete) return;
     const confirmed = await showSimpleConfirm();
     if (confirmed) {
       try {
@@ -267,6 +291,7 @@ export default function Page() {
   const [handleRestorePageApi] = useRestorePageMutation();
 
   const onRestorePageHandler = async (row) => {
+    if (!canDelete) return;
     try {
       dispatch(setShowWebLoader(true));
       const resp = await handleRestorePageApi(row.id).unwrap();
@@ -307,19 +332,35 @@ export default function Page() {
                       Filters
                     </button>
                   </li>
-                  <li className="breadcrumb-item" aria-current="page">
-                  <button
-                    type="button"
-                    className={`btn ${showTrashed ? "btn-warning" : "bg-secondary-subtle text-secondary"}`}
-                    onClick={() => {
-                      setShowTrashed((prev) => !prev);
-                      setCurrentPage(1);
-                    }}
-                  >
-                    <i className="ti ti-trash fs-4 me-2"></i>
-                    {showTrashed ? "Hide Trashed" : "Show Trashed"}
-                  </button>
-                </li>
+                  {/* Trash is an Admin-only concern since only Admin can delete/restore */}
+                  {canDelete && (
+                    <li className="breadcrumb-item" aria-current="page">
+                      <button
+                        type="button"
+                        className={`btn ${
+                          showTrashed ? "btn-warning" : "bg-secondary-subtle text-secondary"
+                        }`}
+                        onClick={() => {
+                          setShowTrashed((prev) => !prev);
+                          setCurrentPage(1);
+                        }}
+                      >
+                        <i className="ti ti-trash fs-4 me-2"></i>
+                        {showTrashed ? "Hide Trashed" : "Show Trashed"}
+                      </button>
+                    </li>
+                  )}
+                  {canCreate && (
+                    <li className="breadcrumb-item" aria-current="page">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleAddModelShow}
+                      >
+                        Create New Page
+                      </button>
+                    </li>
+                  )}
                 </ol>
               </nav>
             </div>
@@ -452,18 +493,22 @@ export default function Page() {
                 { key: "created_at", label: "Created At", align: "left" },
               ]}
               data={pagesList}
-              onDeleteHandler={onDeletePageHandler}
-              onEditHandler={onEditPageHandler}
-              customActions={[
-                {
-                  label: "Restore",
-                  icon: "ti ti-recycle",
-                  handler: onRestorePageHandler,
-                  display: (row) => !!row.deleted_at,
-                },
-              ]}
+              onDeleteHandler={canDelete ? onDeletePageHandler : undefined}
+              onEditHandler={canEdit ? onEditPageHandler : undefined}
+              customActions={
+                canDelete
+                  ? [
+                      {
+                        label: "Restore",
+                        icon: "ti ti-recycle",
+                        handler: onRestorePageHandler,
+                        display: (row) => !!row.deleted_at,
+                      },
+                    ]
+                  : []
+              }
             />
-            
+
             <PaginationComponent
               totalCount={pageMeta?.totalCount}
               pageSize={pageMeta?.pageSize}
@@ -476,303 +521,304 @@ export default function Page() {
       </div>
 
       {/* Create Page Modal */}
-      <Modal
-        show={showAddModel}
-        onHide={handleAddModelClose}
-        backdrop="static"
-        keyboard={false}
-        size="lg"
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Create New Page</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={{ title: "", status: "draft", menu_id: "", publish_date: "" }}
-            validationSchema={validation}
-            onSubmit={handleSubmitFunction}
-          >
-            {({ handleSubmit }) => (
-              <Form name="page-create" className="needs-validation" autoComplete="off">
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-8">
-                      <div className="mb-3">
-                        <label htmlFor="title" className="form-label">
-                          Title:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="title"
-                          id="title"
-                          placeholder="Page Title *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-lg-4">
-                      <div className="mb-3">
-                        <label htmlFor="status" className="form-label">
-                          Status:
-                        </label>
-                        <FormikField
-                          name="status"
-                          id="status"
-                          className=""
-                          type="select"
-                          options={STATUS_OPTIONS}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-lg-6">
-                      <div className="mb-3">
-                        <label htmlFor="menu_id" className="form-label">
-                          Menu (optional)
-                        </label>
-                        <FormikField
-                          name="menu_id"
-                          id="menu_id"
-                          className=""
-                          type="select"
-                          placeholder="None"
-                          options={menuOptions}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-lg-6">
-                      <div className="mb-3">
-                        <label htmlFor="publish_date" className="form-label">
-                          Publish Date (optional)
-                        </label>
-                        <FormikField
-                          type="datetime-local"
-                          name="publish_date"
-                          id="publish_date"
-                          className="form-control"
-                        />
-                        <small className="text-muted">
-                          Leave blank to publish immediately when status is Published.
-                        </small>
-                      </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="cover_image" className="form-label">
-                          Cover Image
-                        </label>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="form-control"
-                          id="cover_image"
-                          onChange={onCreateCoverImageChange}
-                        />
-                        {createCoverPreview && (
-                        <div className="mt-2">
-                          <Fancybox options={{ infinite: false }}>
-                            <img
-                              src={createCoverPreview}
-                              alt="Cover preview"
-                              className="rounded"
-                              style={{ maxHeight: "160px", cursor: "pointer" }}
-                              data-bs-toggle="tooltip"
-                              data-bs-custom-class="custom-tooltip"
-                              data-bs-placement="right"
-                              data-bs-title="Click To Open In Image Viewer"
-                              data-fancybox="create-cover-preview"
-                            />
-                          </Fancybox>
+      {canCreate && (
+        <Modal
+          show={showAddModel}
+          onHide={handleAddModelClose}
+          backdrop="static"
+          keyboard={false}
+          size="lg"
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Create New Page</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={{ title: "", status: "draft", menu_id: "", publish_date: "" }}
+              validationSchema={validation}
+              onSubmit={handleSubmitFunction}
+            >
+              {({ handleSubmit }) => (
+                <Form name="page-create" className="needs-validation" autoComplete="off">
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-8">
+                        <div className="mb-3">
+                          <label htmlFor="title" className="form-label">
+                            Title:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="title"
+                            id="title"
+                            placeholder="Page Title *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
                         </div>
-                      )}                      
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label className="form-label">Body</label>
-                        <CKEditor
-                          editor={ClassicEditor}
-                          data={createBody}
-                          onChange={(event, editor) => setCreateBody(editor.getData())}
-                        />
+                      <div className="col-lg-4">
+                        <div className="mb-3">
+                          <label htmlFor="status" className="form-label">
+                            Status:
+                          </label>
+                          <FormikField
+                            name="status"
+                            id="status"
+                            className=""
+                            type="select"
+                            options={STATUS_OPTIONS}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-lg-6">
+                        <div className="mb-3">
+                          <label htmlFor="menu_id" className="form-label">
+                            Menu (optional)
+                          </label>
+                          <FormikField
+                            name="menu_id"
+                            id="menu_id"
+                            className=""
+                            type="select"
+                            placeholder="None"
+                            options={menuOptions}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-lg-6">
+                        <div className="mb-3">
+                          <label htmlFor="publish_date" className="form-label">
+                            Publish Date (optional)
+                          </label>
+                          <FormikField
+                            type="datetime-local"
+                            name="publish_date"
+                            id="publish_date"
+                            className="form-control"
+                          />
+                        </div>
+                      </div>
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="cover_image" className="form-label">
+                            Cover Image
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="form-control"
+                            id="cover_image"
+                            onChange={onCreateCoverImageChange}
+                          />
+                          {createCoverPreview && (
+                            <div className="mt-2">
+                              <Fancybox options={{ infinite: false }}>
+                                <img
+                                  src={createCoverPreview}
+                                  alt="Cover preview"
+                                  className="rounded"
+                                  style={{ maxHeight: "160px", cursor: "pointer" }}
+                                  data-bs-toggle="tooltip"
+                                  data-bs-custom-class="custom-tooltip"
+                                  data-bs-placement="right"
+                                  data-bs-title="Click To Open In Image Viewer"
+                                  data-fancybox="create-cover-preview"
+                                />
+                              </Fancybox>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label className="form-label">Body</label>
+                          <CKEditor
+                            editor={ClassicEditor}
+                            data={createBody}
+                            onChange={(event, editor) => setCreateBody(editor.getData())}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start"
-                    data-bs-dismiss="modal"
-                    onClick={handleAddModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    onClick={handleSubmit}
-                    disabled={isCreateLoading}
-                  >
-                    Create Page
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start"
+                      data-bs-dismiss="modal"
+                      onClick={handleAddModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      onClick={handleSubmit}
+                      disabled={isCreateLoading}
+                    >
+                      Create Page
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Create Page Modal */}
 
       {/* Edit Page Modal */}
-      <Modal
-        show={showEditModel}
-        onHide={handleEditModelClose}
-        backdrop="static"
-        keyboard={false}
-        size="lg"
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Update Page</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={editValues}
-            enableReinitialize
-            validationSchema={validation}
-            onSubmit={pageUpdateFormSubmit}
-          >
-            {({ handleSubmit }) => (
-              <Form name="page-update" className="needs-validation" autoComplete="off">
-                <FormikField type="hidden" name="id" id="id" className="form-control" />
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-8">
-                      <div className="mb-3">
-                        <label htmlFor="title" className="form-label">
-                          Title:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="title"
-                          id="title"
-                          placeholder="Page Title *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-lg-4">
-                      <div className="mb-3">
-                        <label htmlFor="status" className="form-label">
-                          Status:
-                        </label>
-                        <FormikField
-                          name="status"
-                          id="status"
-                          className=""
-                          type="select"
-                          options={STATUS_OPTIONS}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-lg-6">
-                      <div className="mb-3">
-                        <label htmlFor="menu_id" className="form-label">
-                          Menu (optional)
-                        </label>
-                        <FormikField
-                          name="menu_id"
-                          id="menu_id"
-                          className=""
-                          type="select"
-                          placeholder="None"
-                          options={menuOptions}
-                        />
-                      </div>
-                    </div>
-                    <div className="col-lg-6">
-                      <div className="mb-3">
-                        <label htmlFor="publish_date" className="form-label">
-                          Publish Date (optional)
-                        </label>
-                        <FormikField
-                          type="datetime-local"
-                          name="publish_date"
-                          id="publish_date"
-                          className="form-control"
-                        />
-                      </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="cover_image" className="form-label">
-                          Cover Image
-                        </label>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="form-control"
-                          id="cover_image"
-                          onChange={onEditCoverImageChange}
-                        />
-                        {editCoverPreview && (
-                        <div className="mt-2">
-                          <Fancybox options={{ infinite: false }}>
-                            <img
-                              src={editCoverPreview}
-                              alt="Cover preview"
-                              className="rounded"
-                              style={{ maxHeight: "160px", cursor: "pointer" }}
-                              data-bs-toggle="tooltip"
-                              data-bs-custom-class="custom-tooltip"
-                              data-bs-placement="right"
-                              data-bs-title="Click To Open In Image Viewer"
-                              data-fancybox="create-cover-preview"
-                            />
-                          </Fancybox>
+      {canEdit && (
+        <Modal
+          show={showEditModel}
+          onHide={handleEditModelClose}
+          backdrop="static"
+          keyboard={false}
+          size="lg"
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Update Page</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={editValues}
+              enableReinitialize
+              validationSchema={validation}
+              onSubmit={pageUpdateFormSubmit}
+            >
+              {({ handleSubmit }) => (
+                <Form name="page-update" className="needs-validation" autoComplete="off">
+                  <FormikField type="hidden" name="id" id="id" className="form-control" />
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-8">
+                        <div className="mb-3">
+                          <label htmlFor="title" className="form-label">
+                            Title:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="title"
+                            id="title"
+                            placeholder="Page Title *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
                         </div>
-                      )}
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label className="form-label">Body</label>
-                        <CKEditor
-                          editor={ClassicEditor}
-                          data={editBody}
-                          onChange={(event, editor) => setEditBody(editor.getData())}
-                        />
+                      <div className="col-lg-4">
+                        <div className="mb-3">
+                          <label htmlFor="status" className="form-label">
+                            Status:
+                          </label>
+                          <FormikField
+                            name="status"
+                            id="status"
+                            className=""
+                            type="select"
+                            options={STATUS_OPTIONS}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-lg-6">
+                        <div className="mb-3">
+                          <label htmlFor="menu_id" className="form-label">
+                            Menu (optional)
+                          </label>
+                          <FormikField
+                            name="menu_id"
+                            id="menu_id"
+                            className=""
+                            type="select"
+                            placeholder="None"
+                            options={menuOptions}
+                          />
+                        </div>
+                      </div>
+                      <div className="col-lg-6">
+                        <div className="mb-3">
+                          <label htmlFor="publish_date" className="form-label">
+                            Publish Date (optional)
+                          </label>
+                          <FormikField
+                            type="datetime-local"
+                            name="publish_date"
+                            id="publish_date"
+                            className="form-control"
+                          />
+                        </div>
+                      </div>
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="cover_image" className="form-label">
+                            Cover Image
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            className="form-control"
+                            id="cover_image"
+                            onChange={onEditCoverImageChange}
+                          />
+                          {editCoverPreview && (
+                            <div className="mt-2">
+                              <Fancybox options={{ infinite: false }}>
+                                <img
+                                  src={editCoverPreview}
+                                  alt="Cover preview"
+                                  className="rounded"
+                                  style={{ maxHeight: "160px", cursor: "pointer" }}
+                                  data-bs-toggle="tooltip"
+                                  data-bs-custom-class="custom-tooltip"
+                                  data-bs-placement="right"
+                                  data-bs-title="Click To Open In Image Viewer"
+                                  data-fancybox="edit-cover-preview"
+                                />
+                              </Fancybox>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label className="form-label">Body</label>
+                          <CKEditor
+                            editor={ClassicEditor}
+                            data={editBody}
+                            onChange={(event, editor) => setEditBody(editor.getData())}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
-                    data-bs-dismiss="modal"
-                    onClick={handleEditModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    onClick={handleSubmit}
-                    disabled={isEditLoading}
-                  >
-                    Update Page
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
+                      data-bs-dismiss="modal"
+                      onClick={handleEditModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      onClick={handleSubmit}
+                      disabled={isEditLoading}
+                    >
+                      Update Page
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Edit Page Modal */}
     </>
   );

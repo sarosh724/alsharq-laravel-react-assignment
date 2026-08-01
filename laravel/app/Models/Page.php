@@ -148,6 +148,7 @@ class Page extends Model
         'slug',
         'body',
         'cover_image',
+        'is_live',
         'status',
         'publish_date',
         'created_by',
@@ -158,6 +159,7 @@ class Page extends Model
     {
         return [
             'publish_date' => 'datetime',
+            'is_live' => 'boolean',
         ];
     }
 
@@ -194,18 +196,12 @@ class Page extends Model
         );
     }
 
-    /**
-     * Only published pages whose publish date
-     * has passed or has no publish date.
-     */
     public function scopeVisible(Builder $query): Builder
     {
         return $query
             ->where('status', self::STATUS_PUBLISHED)
-            ->where(
-                fn ($q) => $q
-                    ->whereNull('publish_date')
-                    ->orWhere('publish_date', '<=', now())
-            );
+            ->where('is_live', true)
+            ->whereNotNull('publish_date')
+            ->where('publish_date', '<=', now());
     }
 }

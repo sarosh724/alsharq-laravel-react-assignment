@@ -46,20 +46,16 @@ export default function SideBarMenu() {
             className="text-nowrap logo-img "
           >
             <img
-              src="/assets/images/logos/logo.svg"
+              src="/assets/images/logos/logo.png"
               alt="Logo"
               style={{ width: "80%" }}
             />
           </a>
         </div>
-        {/* ********************************************************************************** */}
-        {/* DASHBOARD SEGMENT STARTS */}
         <DashboardMenuSegment
           currentPath={currentPath}
           handleNavigation={handleNavigation}
         />
-        {/* DASHBOARD SEGMENT ENDS */}
-        {/* ********************************************************************************** */}
         <UserMenuSegment
           currentPath={currentPath}
           handleNavigation={handleNavigation}

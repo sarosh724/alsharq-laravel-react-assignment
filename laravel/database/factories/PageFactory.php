@@ -22,6 +22,7 @@ class PageFactory extends Factory
             'cover_image' => null,
             'status' => Page::STATUS_PUBLISHED,
             'publish_date' => now()->subDay(),
+            'is_live' => true,
             'created_by' => User::factory(),
             'updated_by' => User::factory(),
         ];
@@ -29,7 +30,7 @@ class PageFactory extends Factory
 
     public function draft(): static
     {
-        return $this->state(fn() => ['status' => Page::STATUS_DRAFT, 'publish_date' => null]);
+        return $this->state(fn() => ['status' => Page::STATUS_DRAFT, 'publish_date' => null, 'is_live' => false]);
     }
 
     public function scheduled(): static
@@ -37,6 +38,7 @@ class PageFactory extends Factory
         return $this->state(fn() => [
             'status' => Page::STATUS_PUBLISHED,
             'publish_date' => now()->addWeek(),
+            'is_live' => false,
         ]);
     }
 }

@@ -1,10 +1,6 @@
 import { createApi } from "@reduxjs/toolkit/query/react";
 import { baseQueryWithInterceptor as baseQuery } from "../instance";
 
-/**
- * Builds a FormData payload from a plain object, skipping undefined/null
- * values and correctly appending File objects.
- */
 function toFormData(data) {
   const formData = new FormData();
   Object.entries(data).forEach(([key, value]) => {
@@ -19,7 +15,6 @@ export const pagesDataApiSlice = createApi({
   baseQuery,
   tagTypes: ["pagesData", "singlePageData"],
   endpoints: (builder) => ({
-    // GET /pages?search=&menu_id=&status=&per_page=&page=
     getPages: builder.query({
       query: (params) => ({
         url: `pages`,
@@ -28,8 +23,6 @@ export const pagesDataApiSlice = createApi({
       }),
       providesTags: ["pagesData"],
     }),
-
-    // GET /pages/{id}
     getSinglePage: builder.query({
       query: (id) => ({
         url: `pages/${id}`,
@@ -37,8 +30,6 @@ export const pagesDataApiSlice = createApi({
       }),
       providesTags: ["singlePageData"],
     }),
-
-    // POST /pages (multipart - cover_image)
     createPage: builder.mutation({
       query: (body) => ({
         url: `pages`,
@@ -47,8 +38,6 @@ export const pagesDataApiSlice = createApi({
       }),
       invalidatesTags: ["pagesData"],
     }),
-
-    // POST /pages/{id} (multipart, backend route uses POST for updates too)
     editPage: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `pages/${id}`,
@@ -57,8 +46,6 @@ export const pagesDataApiSlice = createApi({
       }),
       invalidatesTags: ["pagesData", "singlePageData"],
     }),
-
-    // DELETE /pages/{id}
     deletePage: builder.mutation({
       query: (id) => ({
         url: `pages/${id}`,
@@ -66,8 +53,6 @@ export const pagesDataApiSlice = createApi({
       }),
       invalidatesTags: ["pagesData"],
     }),
-
-    // POST /pages/{id}/restore
     restorePage: builder.mutation({
       query: (id) => ({
         url: `pages/${id}/restore`,

@@ -19,6 +19,7 @@ import { setShowWebLoader } from "../../feature/slice/commonSlice";
 import * as yup from "yup";
 import Modal from "react-bootstrap/Modal";
 import useConfirm from "../../hooks/useConfirm";
+import useHasPermission from "../../hooks/useHasPermission";
 
 const initialValues = {
   name: "",
@@ -45,6 +46,11 @@ export default function User() {
   const dispatch = useDispatch();
   const activePage = "Users";
   const linkHref = "/dashboard";
+
+  const { hasPermission } = useHasPermission();
+  const canCreate = hasPermission("users.create");
+  const canEdit = hasPermission("users.edit");
+  const canDelete = hasPermission("users.delete");
 
   /* **************** User Add Modal ******************* */
   const [showAddModel, setShowAddModel] = useState(false);
@@ -142,6 +148,7 @@ export default function User() {
     useCreateUserMutation();
 
   const handleSubmitFunction = async (body, { resetForm }) => {
+    if (!canCreate) return;
     try {
       const resp = await handleCreateUserApi(body).unwrap();
       handleApiSuccess(resp);
@@ -168,6 +175,7 @@ export default function User() {
   };
 
   const onEditUserDetailsHandler = (d) => {
+    if (!canEdit) return;
     handleOpenModal({
       id: d?.id || "",
       name: d?.name || "",
@@ -181,6 +189,7 @@ export default function User() {
     useEditUserMutation();
 
   const userUpdateFormSubmit = async (body) => {
+    if (!canEdit) return;
     try {
       const payload = { ...body };
       if (!payload.password) delete payload.password;
@@ -205,6 +214,7 @@ export default function User() {
   const [handleDeleteUserApi] = useDeleteUserMutation();
 
   const onDeleteUserHandler = async (id) => {
+    if (!canDelete) return;
     const confirmed = await showSimpleConfirm();
     if (confirmed) {
       try {
@@ -248,15 +258,17 @@ export default function User() {
                       Filters
                     </button>
                   </li>
-                  <li className="breadcrumb-item" aria-current="page">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={handleAddModelShow}
-                    >
-                      Create New User
-                    </button>
-                  </li>
+                  {canCreate && (
+                    <li className="breadcrumb-item" aria-current="page">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleAddModelShow}
+                      >
+                        Create New User
+                      </button>
+                    </li>
+                  )}
                 </ol>
               </nav>
             </div>
@@ -376,8 +388,8 @@ export default function User() {
                 { key: "created_at", label: "Created At", align: "left" },
               ]}
               data={usersList}
-              onDeleteHandler={onDeleteUserHandler}
-              onEditHandler={onEditUserDetailsHandler}
+              onDeleteHandler={canDelete ? onDeleteUserHandler : undefined}
+              onEditHandler={canEdit ? onEditUserDetailsHandler : undefined}
             />
             <PaginationComponent
               totalCount={pageData?.totalCount}
@@ -391,236 +403,240 @@ export default function User() {
       </div>
 
       {/* Create User Modal */}
-      <Modal
-        show={showAddModel}
-        onHide={handleAddModelClose}
-        backdrop="static"
-        keyboard={false}
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Create New User</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={initialValues}
-            validationSchema={createValidation}
-            onSubmit={handleSubmitFunction}
-          >
-            {({ handleSubmit }) => (
-              <Form
-                name="user-create"
-                className="needs-validation"
-                autoComplete="off"
-              >
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="name" className="form-label">
-                          Name:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="name"
-                          id="name"
-                          placeholder="Full Name *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+      {canCreate && (
+        <Modal
+          show={showAddModel}
+          onHide={handleAddModelClose}
+          backdrop="static"
+          keyboard={false}
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Create New User</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={initialValues}
+              validationSchema={createValidation}
+              onSubmit={handleSubmitFunction}
+            >
+              {({ handleSubmit }) => (
+                <Form
+                  name="user-create"
+                  className="needs-validation"
+                  autoComplete="off"
+                >
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="name" className="form-label">
+                            Name:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="name"
+                            id="name"
+                            placeholder="Full Name *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="email" className="form-label">
-                          Email:
-                        </label>
-                        <FormikField
-                          type="email"
-                          name="email"
-                          id="email"
-                          placeholder="Email *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="email" className="form-label">
+                            Email:
+                          </label>
+                          <FormikField
+                            type="email"
+                            name="email"
+                            id="email"
+                            placeholder="Email *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="password" className="form-label">
-                          Password:
-                        </label>
-                        <FormikField
-                          type="password"
-                          name="password"
-                          id="password"
-                          placeholder="Password *"
-                          autoComplete="new-password"
-                          className="form-control"
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="password" className="form-label">
+                            Password:
+                          </label>
+                          <FormikField
+                            type="password"
+                            name="password"
+                            id="password"
+                            placeholder="Password *"
+                            autoComplete="new-password"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="role_id" className="form-label">
-                          Role
-                          <span className="un-validation">(*)</span>:
-                        </label>
-                        <FormikField
-                          name="role_id"
-                          id="role_id"
-                          className=""
-                          type="select"
-                          options={roleOptions}
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="role_id" className="form-label">
+                            Role
+                            <span className="un-validation">(*)</span>:
+                          </label>
+                          <FormikField
+                            name="role_id"
+                            id="role_id"
+                            className=""
+                            type="select"
+                            options={roleOptions}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start"
-                    data-bs-dismiss="modal"
-                    onClick={handleAddModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    onClick={handleSubmit}
-                    disabled={isCreateLoading}
-                  >
-                    Create User
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start"
+                      data-bs-dismiss="modal"
+                      onClick={handleAddModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      onClick={handleSubmit}
+                      disabled={isCreateLoading}
+                    >
+                      Create User
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Create User Modal */}
 
       {/* Edit User Modal */}
-      <Modal
-        show={showEditModel}
-        onHide={handleEditModelClose}
-        backdrop="static"
-        keyboard={false}
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Update User</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={editValues}
-            enableReinitialize
-            validationSchema={editValidation}
-            onSubmit={userUpdateFormSubmit}
-          >
-            {({ handleSubmit }) => (
-              <Form
-                name="user-update"
-                className="needs-validation"
-                autoComplete="off"
-              >
-                <FormikField
-                  type="hidden"
-                  name="id"
-                  id="id"
+      {canEdit && (
+        <Modal
+          show={showEditModel}
+          onHide={handleEditModelClose}
+          backdrop="static"
+          keyboard={false}
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Update User</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={editValues}
+              enableReinitialize
+              validationSchema={editValidation}
+              onSubmit={userUpdateFormSubmit}
+            >
+              {({ handleSubmit }) => (
+                <Form
+                  name="user-update"
+                  className="needs-validation"
                   autoComplete="off"
-                  className="form-control"
-                />
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="name" className="form-label">
-                          Name:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="name"
-                          id="name"
-                          placeholder="Full Name *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+                >
+                  <FormikField
+                    type="hidden"
+                    name="id"
+                    id="id"
+                    autoComplete="off"
+                    className="form-control"
+                  />
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="name" className="form-label">
+                            Name:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="name"
+                            id="name"
+                            placeholder="Full Name *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="email" className="form-label">
-                          Email:
-                        </label>
-                        <FormikField
-                          type="email"
-                          name="email"
-                          id="email"
-                          placeholder="Email *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="email" className="form-label">
+                            Email:
+                          </label>
+                          <FormikField
+                            type="email"
+                            name="email"
+                            id="email"
+                            placeholder="Email *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="password" className="form-label">
-                          Password:
-                        </label>
-                        <FormikField
-                          type="password"
-                          name="password"
-                          id="password"
-                          placeholder="Leave blank to keep current password"
-                          autoComplete="new-password"
-                          className="form-control"
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="password" className="form-label">
+                            Password:
+                          </label>
+                          <FormikField
+                            type="password"
+                            name="password"
+                            id="password"
+                            placeholder="Leave blank to keep current password"
+                            autoComplete="new-password"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
-                    </div>
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="role_id" className="form-label">
-                          Role
-                          <span className="un-validation">(*)</span>:
-                        </label>
-                        <FormikField
-                          name="role_id"
-                          id="role_id"
-                          className=""
-                          type="select"
-                          options={roleOptions}
-                        />
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="role_id" className="form-label">
+                            Role
+                            <span className="un-validation">(*)</span>:
+                          </label>
+                          <FormikField
+                            name="role_id"
+                            id="role_id"
+                            className=""
+                            type="select"
+                            options={roleOptions}
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
-                    data-bs-dismiss="modal"
-                    onClick={handleEditModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    onClick={handleSubmit}
-                    disabled={isEditLoading}
-                  >
-                    Update User
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
+                      data-bs-dismiss="modal"
+                      onClick={handleEditModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      onClick={handleSubmit}
+                      disabled={isEditLoading}
+                    >
+                      Update User
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Edit User Modal */}
     </>
   );

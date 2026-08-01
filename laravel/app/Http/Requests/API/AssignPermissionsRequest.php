@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\API;
 
-
 use Illuminate\Contracts\Validation\Validator as ValidationValidator;
 use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Foundation\Http\FormRequest;

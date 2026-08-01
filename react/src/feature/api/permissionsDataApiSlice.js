@@ -6,17 +6,52 @@ export const permissionsDataApiSlice = createApi({
   baseQuery,
   tagTypes: ["permissionsData"],
   endpoints: (builder) => ({
-    // GET /permissions?per_page=100 -> paginated, request a high per_page since
-    // there's no dedicated "list all" endpoint on the backend
+    getPermissions: builder.query({
+      query: (params) => ({
+        url: `permissions`,
+        method: "GET",
+        params,
+      }),
+      providesTags: ["permissionsData"],
+    }),
     getAllPermissions: builder.query({
       query: () => ({
         url: `permissions`,
         method: "GET",
-        params: { per_page: 100 },
+        params: { per_page: 15 },
       }),
       providesTags: ["permissionsData"],
+    }),
+    createPermission: builder.mutation({
+      query: (body) => ({
+        url: `permissions`,
+        method: "POST",
+        body,
+      }),
+      invalidatesTags: ["permissionsData"],
+    }),
+    editPermission: builder.mutation({
+      query: ({ id, ...body }) => ({
+        url: `permissions/${id}`,
+        method: "PUT",
+        body,
+      }),
+      invalidatesTags: ["permissionsData"],
+    }),
+    deletePermission: builder.mutation({
+      query: (id) => ({
+        url: `permissions/${id}`,
+        method: "DELETE",
+      }),
+      invalidatesTags: ["permissionsData"],
     }),
   }),
 });
 
-export const { useGetAllPermissionsQuery } = permissionsDataApiSlice;
+export const {
+  useGetPermissionsQuery,
+  useGetAllPermissionsQuery,
+  useCreatePermissionMutation,
+  useEditPermissionMutation,
+  useDeletePermissionMutation,
+} = permissionsDataApiSlice;

@@ -3,20 +3,46 @@ import { useGetPublicPageBySlugQuery } from "../../feature/api/publicDataApiSlic
 
 export default function PublicPageView() {
   const { slug } = useParams();
-  const { data, isLoading, isError } = useGetPublicPageBySlugQuery(slug);
+
+  const {
+    data,
+    isLoading,
+    isError,
+  } = useGetPublicPageBySlugQuery(slug);
 
   if (isLoading) {
-    return <p className="text-center text-muted py-5">Loading page...</p>;
+    return (
+      <div className="text-center py-5">
+        <div
+          className="spinner-border text-primary"
+          role="status"
+        >
+          <span className="visually-hidden">
+            Loading...
+          </span>
+        </div>
+
+        <p className="text-muted mt-3">
+          Loading page...
+        </p>
+      </div>
+    );
   }
 
   if (isError || !data?.data) {
     return (
       <div className="text-center py-5">
         <h4>Page not found</h4>
+
         <p className="text-muted">
-          This page may be unpublished, not yet due, or doesn't exist.
+          This page may be unpublished, not yet due,
+          or doesn't exist.
         </p>
-        <Link to="/" className="btn btn-primary mt-3">
+
+        <Link
+          to="/"
+          className="btn btn-primary mt-3"
+        >
           Back to Home
         </Link>
       </div>
@@ -26,34 +52,56 @@ export default function PublicPageView() {
   const page = data.data;
 
   return (
-    <article className="mx-auto" style={{ maxWidth: "800px" }}>
+    <article className="mx-auto" style={{ maxWidth: "900px" }}>
+      {/* Back to menu */}
       {page.menu && (
-        <Link to={`/menu/${page.menu.slug}`} className="text-decoration-none text-muted small">
-          &larr; {page.menu.name}
-        </Link>
+        <div className="mb-4">
+          <Link
+            to={`/menu/${page.menu.slug}`}
+            className="text-decoration-none text-muted"
+          >
+            &larr; {page.menu.name}
+          </Link>
+        </div>
       )}
 
-      <h1 className="mt-2 mb-3">{page.title}</h1>
+      {/* Article header */}
+      <header className="mb-4">
+        <h1 className="display-5 fw-bold mb-3">
+          {page.title}
+        </h1>
 
-      {page.publish_date && (
-        <p className="text-muted small mb-4">
-          Published on {new Date(page.publish_date).toLocaleDateString()}
-        </p>
-      )}
+        {page.publish_date && (
+          <p className="text-muted mb-0">
+            Published on{" "}
+            {new Date(
+              page.publish_date
+            ).toLocaleDateString()}
+          </p>
+        )}
+      </header>
 
+      {/* Cover image */}
       {page.cover_image && (
-        <img
-          src={page.cover_image}
-          alt={page.title}
-          className="img-fluid rounded mb-4"
-          style={{ width: "100%", maxHeight: "400px", objectFit: "cover" }}
-        />
+        <div className="mb-5">
+          <img
+            src={page.cover_image}
+            alt={page.title}
+            className="img-fluid rounded shadow-sm w-100"
+            style={{
+              maxHeight: "500px",
+              objectFit: "cover",
+            }}
+          />
+        </div>
       )}
 
-      {/* CKEditor output is trusted HTML from our own admin panel */}
+      {/* Article body */}
       <div
-        className="page-body"
-        dangerouslySetInnerHTML={{ __html: page.body }}
+        className="page-body bg-white rounded shadow-sm p-4 p-md-5"
+        dangerouslySetInnerHTML={{
+          __html: page.body,
+        }}
       />
     </article>
   );

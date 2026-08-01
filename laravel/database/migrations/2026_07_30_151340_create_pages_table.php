@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('cover_image')->nullable();
             $table->enum('status', ['draft', 'published'])->default('draft');
             $table->dateTime('publish_date')->nullable();
+            $table->boolean('is_live')->default(false);
             $table->foreignId('created_by')->nullable()->constrained('users')->nullOnDelete();
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();

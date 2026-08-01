@@ -1,7 +1,18 @@
+import useHasPermission from "../../../hooks/useHasPermission";
+
 export default function PageMenuSegment({
   currentPath = "",
   handleNavigation,
 }) {
+  const { hasPermission } = useHasPermission();
+
+  const canSeeMenus = hasPermission("pages.list");
+  const canSeePages = hasPermission("pages.list");
+
+  // hide the whole section if the user can manage neither
+  if (!canSeeMenus && !canSeePages) {
+    return null;
+  }
   return (
     <>
       <nav className="sidebar-nav" id="menu-right-mini-3" data-simplebar>
@@ -9,15 +20,14 @@ export default function PageMenuSegment({
           <li className="nav-small-cap">
             <span className="hide-menu">Page/Menu Management</span>
           </li>
-          <li className="sidebar-item">
+          {canSeeMenus && (
             <li className="sidebar-item">
               <a
                 className={`sidebar-link 
-                      ${
-                        ["menus"].includes(currentPath)
-                          ? "active"
-                          : ""
-                      }`}
+                      ${["menus"].includes(currentPath)
+                    ? "active"
+                    : ""
+                  }`}
                 onClick={handleNavigation("/menus")}
                 data-bs-toggle="tooltip"
                 data-bs-custom-class="custom-tooltip"
@@ -25,19 +35,20 @@ export default function PageMenuSegment({
                 data-bs-title="Menus"
               >
                 <iconify-icon
-                  icon="solar:shield-user-linear"
+                  icon="solar:menu-dots-linear"
                   class="fs-7"
                 ></iconify-icon>
                 <span className="icon-small"></span>
                 Menus
               </a>
             </li>
+          )}
+          {canSeePages && (
             <li className="sidebar-item">
               <a
                 className={`sidebar-link 
-                      ${
-                        ["pages"].includes(currentPath) ? "active" : ""
-                      }`}
+                      ${["pages"].includes(currentPath) ? "active" : ""
+                  }`}
                 onClick={handleNavigation("/pages")}
                 data-bs-toggle="tooltip"
                 data-bs-custom-class="custom-tooltip"
@@ -45,14 +56,14 @@ export default function PageMenuSegment({
                 data-bs-title="Pages"
               >
                 <iconify-icon
-                  icon="solar:user-plus-linear"
+                  icon="solar:document-linear"
                   class="fs-7"
                 ></iconify-icon>
                 <span className="icon-small"></span>
                 Pages
               </a>
             </li>
-          </li>
+          )}
         </ul>
       </nav>
       ;

@@ -6,7 +6,6 @@ export const menusDataApiSlice = createApi({
   baseQuery,
   tagTypes: ["menusData"],
   endpoints: (builder) => ({
-    // GET /menus -> nested tree (top-level with children)
     getMenus: builder.query({
       query: () => ({
         url: `menus`,
@@ -14,8 +13,6 @@ export const menusDataApiSlice = createApi({
       }),
       providesTags: ["menusData"],
     }),
-
-    // POST /menus -> create
     createMenu: builder.mutation({
       query: (body) => ({
         url: `menus`,
@@ -24,8 +21,6 @@ export const menusDataApiSlice = createApi({
       }),
       invalidatesTags: ["menusData"],
     }),
-
-    // PUT /menus/{id} -> update
     editMenu: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `menus/${id}`,
@@ -34,8 +29,6 @@ export const menusDataApiSlice = createApi({
       }),
       invalidatesTags: ["menusData"],
     }),
-
-    // DELETE /menus/{id}
     deleteMenu: builder.mutation({
       query: (id) => ({
         url: `menus/${id}`,
@@ -43,8 +36,6 @@ export const menusDataApiSlice = createApi({
       }),
       invalidatesTags: ["menusData"],
     }),
-
-    // POST /menus/reorder -> bulk reorder/re-parent
     reorderMenus: builder.mutation({
       query: (items) => ({
         url: `menus/reorder`,

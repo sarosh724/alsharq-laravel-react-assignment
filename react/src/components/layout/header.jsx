@@ -6,6 +6,7 @@ import { setMenuModule, setIsMobile } from "../../feature/slice/appConfigSlice";
 import UseBootstrapTooltips from "../custom/use_bootstrap_tooltips";
 import { setSidebarValue } from "../../feature/slice/appConfigSlice";
 import { setShowWebLoader } from "../../feature/slice/commonSlice";
+import useHasPermission from "../../hooks/useHasPermission";
 export default function Header() {
   const { toggleSidebarType } = UseThemeSettings();
   UseBootstrapTooltips();
@@ -34,17 +35,12 @@ export default function Header() {
       targetMenuModule = "mini-1";
     } else if (
       [
-        "account",
-        "shopProfile",
-        "branchList",
-        "viewBranch",
-        "notifications",
-        "shopSettings",
       ].includes(currentPath)
     ) {
       targetMenuModule = "mini-1";
     } else if (
       [
+        "permissions",
         "roles",
         "users",
       ].includes(currentPath)
@@ -87,6 +83,18 @@ export default function Header() {
     dispatch(setSidebarValue("full"));
   };
 
+    const { hasPermission } = useHasPermission();
+  
+    const canSeeMenus = hasPermission("pages.list");
+    const canSeePages = hasPermission("pages.list");
+    const canSeePermissions = hasPermission("permissions.list");
+    const canSeeRoles = hasPermission("roles.list");
+    const canSeeUsers = hasPermission("users.list");
+  
+    if (!canSeePermissions && !canSeeRoles && !canSeeUsers && !canSeeMenus && !canSeePages) {
+      return null;
+    }
+
   return (
     <>
       <aside className="side-mini-panel with-vertical">
@@ -125,6 +133,7 @@ export default function Header() {
                       ></iconify-icon>
                     </a>
                   </li>
+                  {(canSeePermissions || canSeeRoles || canSeeUsers) && (
                   <li
                     className="mini-nav-item"
                     id="mini-2"
@@ -143,6 +152,8 @@ export default function Header() {
                       ></iconify-icon>
                     </a>
                   </li>
+                  )}
+                  {(canSeePages || canSeeMenus) && (
                   <li
                     className="mini-nav-item"
                     id="mini-3"
@@ -160,7 +171,8 @@ export default function Header() {
                         class="fs-7"
                       ></iconify-icon>
                     </a>
-                    </li>
+                  </li>
+                  )}
                 </ul>
               </div>
               <SideBarMenu />

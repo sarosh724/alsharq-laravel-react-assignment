@@ -18,7 +18,7 @@ export default function Dashboard() {
               <div className="card">
                 <div className="card-body">
                   <div className="d-flex ">
-                    Hi {user.name}, Welcome to alsharq technology 
+                    Hi {user.name}, Welcome to alsharq technology CMS
                   </div>
                 </div>
               </div>

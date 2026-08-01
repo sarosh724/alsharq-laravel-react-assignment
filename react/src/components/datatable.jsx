@@ -121,13 +121,6 @@ export const Table = (props) => {
                     }
                     rel="noreferrer"
                     target={h.linkTo(d).newTab === true ? "_blank" : "_self"}
-
-                    // style={{
-                    //   color: "var(--bs-primary)",
-                    //   textDecoration: "underline",
-                    //   textDecorationStyle: "solid",
-                    //   textDecorationColor: "var(--bs-primary)",
-                    // }}
                   >
                     {d[h?.key] && parse(String(d[h?.key]))}
                   </Link>
@@ -155,12 +148,7 @@ export const Table = (props) => {
                   />
                 </span>
               )}
-              {h?.key_id === "status" ||
-              h?.key_id === "stock_status" ||
-              h?.key_id === "quotation_status" ||
-              h?.key_id === "order_status" ||
-              h?.key_id === "payment_status" ||
-              h?.key_id === "transfer_status"
+              {h?.key_id === "status"
                 ? d[h?.key_id] && (
                     <span
                       type="button"
@@ -171,51 +159,6 @@ export const Table = (props) => {
                     >
                       {d[h?.key]}
                     </span>
-                    // status change dropdown start (not completed)
-                    // <div className="btn-group">
-                    //   <span
-                    //   type="button"
-                    //   className={`dropdown-toggle badge text-uppercase ${
-                    //     d[h?.color] ? "" : ""
-                    //   }`}
-                    //   style={{ backgroundColor: d[h?.color] }}
-                    //   id="dropdownMenuButton"
-                    //   data-bs-toggle="dropdown"
-                    //   aria-expanded="false"
-                    // >
-                    //   {d[h?.key]}
-                    // </span>
-                    //   <ul
-                    //     className="dropdown-menu"
-                    //     aria-labelledby="dropdownMenuButton"
-                    //   >
-                    //     <li>
-                    //       <a
-                    //         className="dropdown-item"
-                    //         href="javascript:void(0)"
-                    //       >
-                    //         Action
-                    //       </a>
-                    //     </li>
-                    //     <li>
-                    //       <a
-                    //         className="dropdown-item"
-                    //         href="javascript:void(0)"
-                    //       >
-                    //         Another action
-                    //       </a>
-                    //     </li>
-                    //     <li>
-                    //       <a
-                    //         className="dropdown-item"
-                    //         href="javascript:void(0)"
-                    //       >
-                    //         Something else here
-                    //       </a>
-                    //     </li>
-                    //   </ul>
-                    // </div>
-                    // status change dropdown end
                   )
                 : !h?.linkTo &&
                   !h?.key_id &&

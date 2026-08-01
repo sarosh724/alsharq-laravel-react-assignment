@@ -20,6 +20,7 @@ import { setShowWebLoader } from "../../feature/slice/commonSlice";
 import * as yup from "yup";
 import Modal from "react-bootstrap/Modal";
 import useConfirm from "../../hooks/useConfirm";
+import useHasPermission from "../../hooks/useHasPermission";
 
 const initialValues = {
   name: "",
@@ -33,6 +34,11 @@ export default function Role() {
   const dispatch = useDispatch();
   const activePage = "Roles";
   const linkHref = "/dashboard";
+
+  const { hasPermission } = useHasPermission();
+  const canCreate = hasPermission("roles.create");
+  const canEdit = hasPermission("roles.edit");
+  const canDelete = hasPermission("roles.delete");
 
   /* **************** Role Add Modal ******************* */
   const [showAddModel, setShowAddModel] = useState(false);
@@ -61,7 +67,6 @@ export default function Role() {
     search: filterKeywords || undefined,
   });
 
-  // Laravel's default ResourceCollection shape: { data: [...], links, meta }
   const rolesList = useMemo(() => {
     if (!rolesData?.data?.length) {
       if (currentPage > 1) setCurrentPage((current) => current - 1);
@@ -112,6 +117,7 @@ export default function Role() {
     useCreateRoleMutation();
 
   const handleSubmitFunction = async (body, { resetForm }) => {
+    if (!canCreate) return;
     try {
       const resp = await handleCreateRoleApi(body).unwrap();
       handleApiSuccess(resp);
@@ -132,6 +138,7 @@ export default function Role() {
   };
 
   const onEditRoleDetailsHandler = (d) => {
+    if (!canEdit) return;
     handleOpenModal({
       id: d?.id || "",
       name: d?.name || "",
@@ -142,6 +149,7 @@ export default function Role() {
     useEditRoleMutation();
 
   const roleUpdateFormSubmit = async (body) => {
+    if (!canEdit) return;
     try {
       const resp = await handleEditRoleApi({
         id: body.id,
@@ -166,6 +174,7 @@ export default function Role() {
   const [handleDeleteRoleApi] = useDeleteRoleMutation();
 
   const onDeleteRoleHandler = async (id) => {
+    if (!canDelete) return;
     const confirmed = await showSimpleConfirm();
     if (confirmed) {
       try {
@@ -189,6 +198,7 @@ export default function Role() {
   const [selectedPermissionIds, setSelectedPermissionIds] = useState([]);
 
   const onOpenPermissionsHandler = (row) => {
+    if (!canEdit) return; // assigning permissions is an edit-level action on the role
     setActiveRole(row);
     setSelectedPermissionIds(row.permissions?.map((p) => p.id) ?? []);
     handlePermModelShow();
@@ -206,6 +216,7 @@ export default function Role() {
     useAssignRolePermissionsMutation();
 
   const onSavePermissionsHandler = async () => {
+    if (!canEdit) return;
     try {
       const resp = await handleAssignPermissionsApi({
         id: activeRole.id,
@@ -247,15 +258,17 @@ export default function Role() {
                       Filters
                     </button>
                   </li>
-                  <li className="breadcrumb-item" aria-current="page">
-                    <button
-                      type="button"
-                      className="btn btn-primary"
-                      onClick={handleAddModelShow}
-                    >
-                      Create New Role
-                    </button>
-                  </li>
+                  {canCreate && (
+                    <li className="breadcrumb-item" aria-current="page">
+                      <button
+                        type="button"
+                        className="btn btn-primary"
+                        onClick={handleAddModelShow}
+                      >
+                        Create New Role
+                      </button>
+                    </li>
+                  )}
                 </ol>
               </nav>
             </div>
@@ -364,16 +377,20 @@ export default function Role() {
                 { key: "created_at", label: "Created At", align: "left" },
               ]}
               data={rolesList}
-              onDeleteHandler={onDeleteRoleHandler}
-              onEditHandler={onEditRoleDetailsHandler}
-              customActions={[
-                {
-                  label: "Permissions",
-                  icon: "ti ti-shield-lock",
-                  handler: onOpenPermissionsHandler,
-                  display: () => true,
-                },
-              ]}
+              onDeleteHandler={canDelete ? onDeleteRoleHandler : undefined}
+              onEditHandler={canEdit ? onEditRoleDetailsHandler : undefined}
+              customActions={
+                canEdit
+                  ? [
+                      {
+                        label: "Permissions",
+                        icon: "ti ti-shield-lock",
+                        handler: onOpenPermissionsHandler,
+                        display: () => true,
+                      },
+                    ]
+                  : []
+              }
             />
             <PaginationComponent
               totalCount={pageData?.totalCount}
@@ -387,203 +404,209 @@ export default function Role() {
       </div>
 
       {/* Create Role Modal */}
-      <Modal
-        show={showAddModel}
-        onHide={handleAddModelClose}
-        backdrop="static"
-        keyboard={false}
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Create New Role</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={initialValues}
-            validationSchema={validation}
-            onSubmit={handleSubmitFunction}
-          >
-            {({ handleSubmit }) => (
-              <Form
-                name="role-create"
-                className="needs-validation"
-                autoComplete="off"
-              >
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="name" className="form-label">
-                          Role Name:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="name"
-                          id="name"
-                          placeholder="Role Name *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+      {canCreate && (
+        <Modal
+          show={showAddModel}
+          onHide={handleAddModelClose}
+          backdrop="static"
+          keyboard={false}
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Create New Role</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={initialValues}
+              validationSchema={validation}
+              onSubmit={handleSubmitFunction}
+            >
+              {({ handleSubmit }) => (
+                <Form
+                  name="role-create"
+                  className="needs-validation"
+                  autoComplete="off"
+                >
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="name" className="form-label">
+                            Role Name:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="name"
+                            id="name"
+                            placeholder="Role Name *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start"
-                    data-bs-dismiss="modal"
-                    onClick={handleAddModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    type="submit"
-                    onClick={handleSubmit}
-                    disabled={isCreateLoading}
-                  >
-                    Create Role
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start"
+                      data-bs-dismiss="modal"
+                      onClick={handleAddModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      type="submit"
+                      onClick={handleSubmit}
+                      disabled={isCreateLoading}
+                    >
+                      Create Role
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Create Role Modal */}
 
       {/* Edit Role Modal */}
-      <Modal
-        show={showEditModel}
-        onHide={handleEditModelClose}
-        backdrop="static"
-        keyboard={false}
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Update Role</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Formik
-            initialValues={editValues}
-            enableReinitialize
-            validationSchema={validation}
-            onSubmit={roleUpdateFormSubmit}
-          >
-            {({ handleSubmit }) => (
-              <Form
-                name="role-update"
-                className="needs-validation"
-                autoComplete="off"
-              >
-                <FormikField
-                  type="hidden"
-                  name="id"
-                  id="id"
+      {canEdit && (
+        <Modal
+          show={showEditModel}
+          onHide={handleEditModelClose}
+          backdrop="static"
+          keyboard={false}
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Update Role</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <Formik
+              initialValues={editValues}
+              enableReinitialize
+              validationSchema={validation}
+              onSubmit={roleUpdateFormSubmit}
+            >
+              {({ handleSubmit }) => (
+                <Form
+                  name="role-update"
+                  className="needs-validation"
                   autoComplete="off"
-                  className="form-control"
-                />
-                <div className="modal-body">
-                  <div className="row">
-                    <div className="col-lg-12">
-                      <div className="mb-3">
-                        <label htmlFor="name" className="form-label">
-                          Role Name:
-                        </label>
-                        <FormikField
-                          type="text"
-                          name="name"
-                          id="name"
-                          placeholder="Role Name *"
-                          autoComplete="off"
-                          className="form-control"
-                        />
+                >
+                  <FormikField
+                    type="hidden"
+                    name="id"
+                    id="id"
+                    autoComplete="off"
+                    className="form-control"
+                  />
+                  <div className="modal-body">
+                    <div className="row">
+                      <div className="col-lg-12">
+                        <div className="mb-3">
+                          <label htmlFor="name" className="form-label">
+                            Role Name:
+                          </label>
+                          <FormikField
+                            type="text"
+                            name="name"
+                            id="name"
+                            placeholder="Role Name *"
+                            autoComplete="off"
+                            className="form-control"
+                          />
+                        </div>
                       </div>
                     </div>
                   </div>
-                </div>
-                <div className="modal-footer">
-                  <button
-                    type="button"
-                    className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
-                    data-bs-dismiss="modal"
-                    onClick={handleEditModelClose}
-                  >
-                    Close
-                  </button>
-                  <button
-                    className="btn btn-primary"
-                    onClick={handleSubmit}
-                    disabled={isEditLoading}
-                  >
-                    Update Role
-                  </button>
-                </div>
-              </Form>
-            )}
-          </Formik>
-        </Modal.Body>
-      </Modal>
+                  <div className="modal-footer">
+                    <button
+                      type="button"
+                      className="btn bg-danger-subtle text-danger waves-effect text-start ClassModel"
+                      data-bs-dismiss="modal"
+                      onClick={handleEditModelClose}
+                    >
+                      Close
+                    </button>
+                    <button
+                      className="btn btn-primary"
+                      onClick={handleSubmit}
+                      disabled={isEditLoading}
+                    >
+                      Update Role
+                    </button>
+                  </div>
+                </Form>
+              )}
+            </Formik>
+          </Modal.Body>
+        </Modal>
+      )}
       {/* End Edit Role Modal */}
 
       {/* Permissions Assignment Modal */}
-      <Modal
-        show={showPermModel}
-        onHide={handlePermModelClose}
-        backdrop="static"
-        keyboard={false}
-        aria-labelledby="staticBackdropLabel"
-        aria-hidden="true"
-      >
-        <Modal.Header closeButton>
-          <Modal.Title>Permissions — {activeRole?.name}</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <div className="row">
-            {permissionsList.map((perm) => (
-              <div className="col-6 mb-2" key={perm.id}>
-                <div className="form-check">
-                  <input
-                    type="checkbox"
-                    className="form-check-input"
-                    id={`perm-${perm.id}`}
-                    checked={selectedPermissionIds.includes(perm.id)}
-                    onChange={() => togglePermission(perm.id)}
-                  />
-                  <label
-                    className="form-check-label"
-                    htmlFor={`perm-${perm.id}`}
-                  >
-                    {perm.name}
-                  </label>
+      {canEdit && (
+        <Modal
+          show={showPermModel}
+          onHide={handlePermModelClose}
+          backdrop="static"
+          keyboard={false}
+          aria-labelledby="staticBackdropLabel"
+          aria-hidden="true"
+        >
+          <Modal.Header closeButton>
+            <Modal.Title>Permissions — {activeRole?.name}</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            <div className="row">
+              {permissionsList.map((perm) => (
+                <div className="col-6 mb-2" key={perm.id}>
+                  <div className="form-check">
+                    <input
+                      type="checkbox"
+                      className="form-check-input"
+                      id={`perm-${perm.id}`}
+                      checked={selectedPermissionIds.includes(perm.id)}
+                      onChange={() => togglePermission(perm.id)}
+                    />
+                    <label
+                      className="form-check-label"
+                      htmlFor={`perm-${perm.id}`}
+                    >
+                      {perm.name}
+                    </label>
+                  </div>
                 </div>
-              </div>
-            ))}
-            {!permissionsList.length && (
-              <p className="text-muted mb-0">No permissions found.</p>
-            )}
+              ))}
+              {!permissionsList.length && (
+                <p className="text-muted mb-0">No permissions found.</p>
+              )}
+            </div>
+          </Modal.Body>
+          <div className="modal-footer">
+            <button
+              type="button"
+              className="btn bg-danger-subtle text-danger waves-effect text-start"
+              onClick={handlePermModelClose}
+            >
+              Close
+            </button>
+            <button
+              className="btn btn-primary"
+              onClick={onSavePermissionsHandler}
+              disabled={isAssignLoading}
+            >
+              Save Permissions
+            </button>
           </div>
-        </Modal.Body>
-        <div className="modal-footer">
-          <button
-            type="button"
-            className="btn bg-danger-subtle text-danger waves-effect text-start"
-            onClick={handlePermModelClose}
-          >
-            Close
-          </button>
-          <button
-            className="btn btn-primary"
-            onClick={onSavePermissionsHandler}
-            disabled={isAssignLoading}
-          >
-            Save Permissions
-          </button>
-        </div>
-      </Modal>
+        </Modal>
+      )}
       {/* End Permissions Assignment Modal */}
     </>
   );

@@ -1,4 +1,3 @@
-
 import { Field, getIn } from "formik";
 import Select from "react-select";
 
@@ -23,20 +22,16 @@ const FormikField = ({
 
         const handleChange = (selectedOption) => {
           if (type === "select") {
-            // Handle react-select change
             if (multiple) {
-              // For multi-select, selectedOption is an array
               const selectedValues = selectedOption
                 ? selectedOption.map((opt) => opt.value)
                 : [];
               setFieldValue(name, selectedValues);
             } else {
-              // For single select, selectedOption is an object or null
               const selectedValue = selectedOption ? selectedOption.value : "";
               setFieldValue(name, selectedValue);
             }
             if (onChange) {
-              // Call custom onChange with a synthetic event for consistency
               onChange({
                 target: {
                   name,
@@ -76,26 +71,23 @@ const FormikField = ({
           }
         };
 
-        // Handle search typing in react-select
         const handleInputChange = (inputValue, actionMeta) => {
           if (onInputChange) {
             onInputChange(inputValue);
           }
         };
 
-        // Map options to react-select format
         const selectOptions = options.map((option) => ({
           label: option.label,
           value: option.value,
         }));
 
-        // Get selected value for react-select
         const selectedValue =
           type === "select"
             ? multiple
               ? selectOptions.filter(
                   (o) =>
-                    Array.isArray(fieldValue) && fieldValue.includes(o.value),
+                    Array.isArray(fieldValue) && fieldValue.includes(o.value)
                 )
               : selectOptions.find((o) => o.value === fieldValue) || null
             : null;
@@ -123,8 +115,9 @@ const FormikField = ({
             ) : type === "textarea" ? (
               <textarea
                 name={name}
-                value={values[name] || ""}
+                value={fieldValue ?? ""}
                 onChange={handleChange}
+                onBlur={() => setFieldTouched(name, true)}
                 {...rest}
               />
             ) : type === "checkbox-group" ? (
@@ -136,11 +129,11 @@ const FormikField = ({
                 aria-labelledby={`${name}-label`}
               >
                 {options.map((option) => {
-                  const currentValues = Array.isArray(values[name])
-                    ? values[name]
+                  const currentValues = Array.isArray(fieldValue)
+                    ? fieldValue
                     : [];
                   const isChecked = currentValues.includes(
-                    option.value.toString(),
+                    option.value.toString()
                   );
                   return (
                     <div key={option.value} className="form-check mb-2">
@@ -152,6 +145,7 @@ const FormikField = ({
                         value={option.value.toString()}
                         checked={isChecked}
                         onChange={handleChange}
+                        onBlur={() => setFieldTouched(name, true)}
                       />
                       <label
                         className="form-check-label"
@@ -168,25 +162,20 @@ const FormikField = ({
                 name={name}
                 type="file"
                 onChange={handleChange}
-                {...rest}
-              />
-            ) : type === "number" ? (
-              <input
-                name={name}
-                type={type}
-                value={values[name]}
-                onChange={handleChange}
+                onBlur={() => setFieldTouched(name, true)}
                 {...rest}
               />
             ) : (
               <input
                 name={name}
                 type={type}
-                value={values[name] || ""}
+                value={fieldValue ?? ""}
                 onChange={handleChange}
+                onBlur={() => setFieldTouched(name, true)}
                 {...rest}
               />
             )}
+
             {touchedValue && errorValue && (
               <p className="error">{errorValue}</p>
             )}

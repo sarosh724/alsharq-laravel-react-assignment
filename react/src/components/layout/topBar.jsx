@@ -4,28 +4,13 @@ import { Dropdown } from "react-bootstrap"; // Import react-bootstrap Dropdown
 import UseThemeSettings from "../../hooks/useThemeSettings";
 import { setSidebarValue } from "../../feature/slice/appConfigSlice";
 import { persistor } from "../../feature/store";
-import ShortLinks from "./shortlinks";
-// import { useGetAllSaleListQuery } from "../../feature/api/saleDataApiSlice";
-// import {
-//   useGetNotificationsQuery,
-//   useUpdateShopNotificationAsReadMutation,
-// } from "../../feature/api/notificationsDataApiSlice";
 import WebLoader from "../webLoader";
 import { handleApiErrors } from "../../hooks/handleApiErrors";
-// import { redirectionBasedOnNtype } from "../../utils/notificationRedirections";
 import { useEffect } from "react";
 import { setShowWebLoader } from "../../feature/slice/commonSlice";
 
 export default function TopBar() {
-  // const pathSegments = window.location.pathname.split("/").filter(Boolean); // Splits and removes empty strings
-  // const currentPath = pathSegments[0];
   const user = useSelector((state) => state.authState.user);
-  const isBranchFilterActive = useSelector(
-      (state) => state.authState.is_branch_filter_active
-    );
-  const userProfileImage = useSelector(
-    (state) => state.authState.user_profile_image
-  );
   const dispatch = useDispatch();
   const isMobile = useSelector((state) => state.appConfig.isMobile);
   const sidebarValue = useSelector((state) => state.appConfig.sidebarValue);
@@ -41,92 +26,6 @@ export default function TopBar() {
     persistor.purge();
     dispatch({ type: "RESET_STATE" });
   };
-
-  // get pending payment orders
-  // const {
-  //   data: pendingPaymentOrders,
-  //   isLoading: isPendingPaymentOrderLoading,
-  // } = useGetAllSaleListQuery(
-  //   {
-  //     next_payment_date_status: parseInt(1),
-  //     branch_id: isBranchFilterActive ? user?.branch_id : null,
-  //     page: 1
-  //   },
-  //   {
-  //     // skip: false,
-  //     pollingInterval: 30000, // Poll every 30 seconds
-  //     // refetchOnFocus: true
-  //   }
-  // );
-
-
-
-
-  // const [
-  //   handleUpdateNotificationAsReadDataApi,
-  //   { isLoading: isUpdateNotificationAsReadLoading },
-  // ] = useUpdateShopNotificationAsReadMutation();
-
-  // const handleCreateUpdateTransactionFeeFormSubmitFunction = async (
-  //   notification
-  // ) => {
-  //   try {
-  //     // dispatch(setShowWebLoader(true));
-  //     const updatedBody = {
-  //       notification_id: parseInt(notification?.id),
-  //     };
-  //     await handleUpdateNotificationAsReadDataApi(updatedBody).unwrap();
-
-  //     // Navigate after a short delay to ensure state updates complete
-  //     setTimeout(() => {
-  //       // navigate(
-  //       //   `${
-  //       //     redirections.find((x) => x.type === notification.n_type)
-  //       //       ?.redirection
-  //       //   }/${notification.n_id}`
-  //       // );
-
-  //       const redirectionConfig = redirections.find(
-  //         (x) => x.type === notification?.n_type
-  //       );
-  //       const route = notification?.n_id
-  //         ? `${redirectionConfig?.redirectionWithNid}/${notification?.n_id}`
-  //         : redirectionConfig?.redirectionWithoutNid;
-
-  //       navigate(route);
-  //     }, 100); // Reduced delay since react-bootstrap handles dropdown closure
-  //   } catch (error) {
-  //     handleApiErrors(error);
-  //   } 
-  //   // finally {
-  //   //   dispatch(setShowWebLoader(false));
-  //   // }
-  // };
-
-  /* **************** Web Loader  ******************* */
-  // useEffect(() => {
-  //   dispatch(
-  //     setShowWebLoader(
-  //       isPendingPaymentOrderLoading ||
-  //         isNotificationLoading 
-  //         // ||
-  //         // isUpdateNotificationAsReadLoading
-  //     )
-  //   );
-  // }, [
-  //   isPendingPaymentOrderLoading,
-  //   isNotificationLoading,
-  //   isUpdateNotificationAsReadLoading,
-  //   dispatch,
-  // ]);
-
-  // if (
-  //   isPendingPaymentOrderLoading ||
-  //   isNotificationLoading ||
-  //   isUpdateNotificationAsReadLoading
-  // ) {
-  //   return  <WebLoader></WebLoader>;
-  // }
 
   /* **************** End Web Loader  ******************* */
 
@@ -223,7 +122,7 @@ export default function TopBar() {
                     >
                       <div className="d-flex align-items-center gap-2 lh-base">
                         <img
-                          src={userProfileImage}
+                          src='/assets/images/logos/logo-icon.svg'
                           className="topBarLogo"
                           width="35"
                           height="35"
@@ -242,7 +141,7 @@ export default function TopBar() {
                       <div className="position-relative px-4 pt-3 pb-2">
                         <div className="d-flex align-items-center mb-3 pb-3 border-bottom gap-6">
                           <img
-                            src={userProfileImage}
+                            src='/assets/images/logos/logo-icon.svg'
                             className="topBarLogo"
                             width="56"
                             height="56"
@@ -257,13 +156,6 @@ export default function TopBar() {
                           </div>
                         </div>
                         <div className="message-body">
-                          <a
-                            style={{ cursor: "pointer" }}
-                            onClick={() => navigate("/account")}
-                            className="p-2 dropdown-item h6 rounded-1"
-                          >
-                            My Profile
-                          </a>
                           <Link
                             onClick={handleLogout}
                             className="p-2 dropdown-item h6 rounded-1"
@@ -352,13 +244,6 @@ export default function TopBar() {
                     </Link>
                   </li>
                   {/* <!-- ------------------------------- -->
-                  <!-- start Pending Payment Alert Notification Dropdown -->
-                  <!-- ------------------------------- --> */}
-                 
-                  {/* <!-- ------------------------------- -->
-                  <!-- end Pending Payment Dropdown -->
-                  <!-- ------------------------------- --> */}
-                  {/* <!-- ------------------------------- -->
                   <!-- start language Dropdown -->
                   <!-- ------------------------------- --> */}
                   <li className="nav-item dropdown nav-icon-hover-bg rounded-circle">
@@ -431,7 +316,7 @@ export default function TopBar() {
                     >
                       <div className="d-flex align-items-center gap-2 lh-base">
                         <img
-                          src={userProfileImage}
+                          src='/assets/images/logos/logo.png'
                           className="rounded-circle1"
                           width="35"
                           height="35"
@@ -450,7 +335,7 @@ export default function TopBar() {
                       <div className="position-relative px-4 pt-3 pb-2">
                         <div className="d-flex align-items-center mb-3 pb-3 border-bottom gap-6">
                           <img
-                            src={userProfileImage}
+                            src='/assets/images/logos/logo.png'
                             className="rounded-circle"
                             width="56"
                             height="56"
@@ -465,33 +350,6 @@ export default function TopBar() {
                           </div>
                         </div>
                         <div className="message-body">
-                          <Link
-                            to="/"
-                            className="p-2 dropdown-item h6 rounded-1"
-                          >
-                            My Profile
-                          </Link>
-                          <Link
-                            to="/"
-                            className="p-2 dropdown-item h6 rounded-1"
-                          >
-                            My Subscription
-                          </Link>
-                          <Link
-                            to="/"
-                            className="p-2 dropdown-item h6 rounded-1"
-                          >
-                            My Invoice{" "}
-                            <span className="badge bg-danger-subtle text-danger rounded ms-8">
-                              4
-                            </span>
-                          </Link>
-                          <Link
-                            to="/"
-                            className="p-2 dropdown-item h6 rounded-1"
-                          >
-                            Account Settings
-                          </Link>
                           <Link
                             onClick={handleLogout}
                             className="p-2 dropdown-item h6 rounded-1"
@@ -512,10 +370,6 @@ export default function TopBar() {
         </div>
       </header>
       {/* <!--  Header End --> */}
-
-      {/* off canvas for pending payments */}
-     
-      {/* off canvas for pending payments */}
     </>
   );
 }

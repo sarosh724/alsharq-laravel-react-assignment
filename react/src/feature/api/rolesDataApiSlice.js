@@ -6,7 +6,6 @@ export const rolesDataApiSlice = createApi({
   baseQuery,
   tagTypes: ["rolesData", "singleRoleData"],
   endpoints: (builder) => ({
-    // GET /roles?search=&per_page= -> paginated list
     getRoles: builder.query({
       query: (params) => ({
         url: `roles`,
@@ -15,8 +14,6 @@ export const rolesDataApiSlice = createApi({
       }),
       providesTags: ["rolesData"],
     }),
-
-    // GET /roles/{id} -> single role with permissions
     getSingleRole: builder.query({
       query: (id) => ({
         url: `roles/${id}`,
@@ -24,8 +21,6 @@ export const rolesDataApiSlice = createApi({
       }),
       providesTags: ["singleRoleData"],
     }),
-
-    // POST /roles -> create
     createRole: builder.mutation({
       query: (body) => ({
         url: `roles`,
@@ -34,8 +29,6 @@ export const rolesDataApiSlice = createApi({
       }),
       invalidatesTags: ["rolesData"],
     }),
-
-    // PUT /roles/{id} -> update
     editRole: builder.mutation({
       query: ({ id, ...body }) => ({
         url: `roles/${id}`,
@@ -44,8 +37,6 @@ export const rolesDataApiSlice = createApi({
       }),
       invalidatesTags: ["rolesData", "singleRoleData"],
     }),
-
-    // DELETE /roles/{id} -> delete
     deleteRole: builder.mutation({
       query: (id) => ({
         url: `roles/${id}`,
@@ -53,8 +44,6 @@ export const rolesDataApiSlice = createApi({
       }),
       invalidatesTags: ["rolesData"],
     }),
-
-    // POST /roles/{id}/permissions -> assign/sync permissions to a role
     assignRolePermissions: builder.mutation({
       query: ({ id, permission_ids }) => ({
         url: `roles/${id}/permissions`,

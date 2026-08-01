@@ -1,6 +1,11 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = { token: null, user_id: null, user_type: null, shop_info: null, user: null, user_profile_image: null };
+const initialState = {
+  token: null,
+  user_id: null,
+  user: null,
+  permissions: [],
+};
 
 const authSlice = createSlice({
   name: "authState",
@@ -13,25 +18,18 @@ const authSlice = createSlice({
       state.user_id = action?.payload || null;
     },
     setUser(state, action) {
-      state.user = action?.payload || null;
+      const user = action?.payload || null;
+      state.user = user;
+      state.permissions = user?.role?.permissions ?? [];
     },
-    setUserProfileImage(state, action) {
-      state.user_profile_image = action?.payload || null;
+    logout(state) {
+      state.token = null;
+      state.user_id = null;
+      state.user = null;
+      state.permissions = [];
     },
-    setUserType(state, action) {
-      state.user_type = action?.payload || null;
-    },
-    setShopInfo(state, action) {
-      state.shop_info = action?.payload || null;
-    },
-    setShopLogo(state, action) {
-      state.shop_logo = action?.payload || null;
-    },
-    setIsBranchFilterActive(state, action) {
-      state.is_branch_filter_active = action?.payload || null;
-    }
   },
 });
 
-export const { setToken, setUserId, setUserType, setShopInfo, setUser, setUserProfileImage, setShopLogo, setIsBranchFilterActive } = authSlice.actions;
+export const { setToken, setUserId, setUser, logout } = authSlice.actions;
 export default authSlice.reducer;

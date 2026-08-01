@@ -3,7 +3,12 @@ import { useGetPublicMenusQuery } from "../../feature/api/publicDataApiSlice";
 
 function renderMenuLinks(nodes) {
   return nodes.map((node) => (
-    <li className="nav-item dropdown" key={node.id}>
+    <li
+      className={`nav-item ${
+        node.children?.length > 0 ? "dropdown" : ""
+      }`}
+      key={node.id}
+    >
       {node.children?.length > 0 ? (
         <>
           <a
@@ -15,10 +20,14 @@ function renderMenuLinks(nodes) {
           >
             {node.name}
           </a>
+
           <ul className="dropdown-menu">
             {node.children.map((child) => (
               <li key={child.id}>
-                <Link className="dropdown-item" to={`/menu/${child.slug}`}>
+                <Link
+                  className="dropdown-item"
+                  to={`/menu/${child.slug}`}
+                >
                   {child.name}
                 </Link>
               </li>
@@ -26,7 +35,10 @@ function renderMenuLinks(nodes) {
           </ul>
         </>
       ) : (
-        <Link className="nav-link" to={`/menu/${node.slug}`}>
+        <Link
+          className="nav-link"
+          to={`/menu/${node.slug}`}
+        >
           {node.name}
         </Link>
       )}
@@ -39,33 +51,59 @@ export default function PublicLayout() {
   const menus = menusData?.data ?? [];
 
   return (
-    <>
-      <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top">
-        <div className="container">
-          <Link className="navbar-brand fw-bold" to="/">
-            Our CMS
-          </Link>
-          <button
-            className="navbar-toggler"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#publicNav"
-          >
-            <span className="navbar-toggler-icon"></span>
-          </button>
-          <div className="collapse navbar-collapse" id="publicNav">
-            <ul className="navbar-nav ms-auto">{renderMenuLinks(menus)}</ul>
-          </div>
-        </div>
-      </nav>
+    <div className="public-layout">
 
-      <main className="container py-5">
-        <Outlet />
+      {/* Navbar */}
+      <header>
+        <nav className="navbar navbar-expand-lg navbar-light bg-white border-bottom shadow-sm">
+          <div className="container-fluid px-4">
+            <Link
+              className="navbar-brand fw-bold"
+              to="/"
+            >
+              Our CMS
+            </Link>
+
+            <button
+              className="navbar-toggler"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#publicNav"
+              aria-controls="publicNav"
+              aria-expanded="false"
+              aria-label="Toggle navigation"
+            >
+              <span className="navbar-toggler-icon"></span>
+            </button>
+
+            <div
+              className="collapse navbar-collapse"
+              id="publicNav"
+            >
+              <ul className="navbar-nav ms-auto">
+                {renderMenuLinks(menus)}
+              </ul>
+            </div>
+          </div>
+        </nav>
+      </header>
+
+      {/* Content */}
+      <main className="public-content">
+        <div className="container-fluid px-4 px-md-5 py-5">
+          <Outlet />
+        </div>
       </main>
 
-      <footer className="border-top py-4 text-center text-muted small">
-        &copy; {new Date().getFullYear()} Our CMS. All rights reserved.
+      {/* Footer */}
+      <footer className="public-footer bg-white border-top">
+        <div className="container-fluid px-4 py-4">
+          <div className="text-center text-muted small">
+            &copy; {new Date().getFullYear()} Our CMS. All rights reserved.
+          </div>
+        </div>
       </footer>
-    </>
+
+    </div>
   );
 }

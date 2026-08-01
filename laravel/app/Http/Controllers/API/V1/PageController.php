@@ -9,7 +9,7 @@ use App\Http\Resources\PageResource;
 use App\Interfaces\PageInterface;
 use App\Traits\ResponseTrait;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OA; // Add this line
+use OpenApi\Attributes as OA;
 
 class PageController extends Controller
 {

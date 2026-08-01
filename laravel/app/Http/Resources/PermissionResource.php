@@ -13,6 +13,7 @@ class PermissionResource extends JsonResource
             'id' => $this->id,
             'name' => $this->name,
             'slug' => $this->slug,
+            'created_at' => showDateTime($this->created_at)
         ];
     }
 }

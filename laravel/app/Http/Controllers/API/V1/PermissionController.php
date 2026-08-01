@@ -16,7 +16,7 @@ class PermissionController extends Controller
     use ResponseTrait;
 
     public function __construct(
-        protected PermissionInterface $permissionRepository
+        protected PermissionInterface $permissionInterface
     ) {}
 
     #[OA\Get(
@@ -71,7 +71,7 @@ class PermissionController extends Controller
     public function index(Request $request)
     {
         return PermissionResource::collection(
-            $this->permissionRepository->all(
+            $this->permissionInterface->all(
                 $request->only([
                     'search',
                     'per_page',
@@ -140,7 +140,7 @@ class PermissionController extends Controller
     )]
     public function show(int $id)
     {
-        $permission = $this->permissionRepository->find($id);
+        $permission = $this->permissionInterface->find($id);
 
         return $permission
             ? new PermissionResource($permission)
@@ -216,7 +216,7 @@ class PermissionController extends Controller
     )]
     public function store(StorePermissionRequest $request)
     {
-        $permission = $this->permissionRepository->create(
+        $permission = $this->permissionInterface->create(
             $request->validated()
         );
 
@@ -311,7 +311,7 @@ class PermissionController extends Controller
         UpdatePermissionRequest $request,
         int $id
     ) {
-        $permission = $this->permissionRepository->update(
+        $permission = $this->permissionInterface->update(
             $id,
             $request->validated()
         );
@@ -380,7 +380,7 @@ class PermissionController extends Controller
     )]
     public function destroy(int $id)
     {
-        $this->permissionRepository->delete($id);
+        $this->permissionInterface->delete($id);
 
         return $this->jsonResponse(
             true,

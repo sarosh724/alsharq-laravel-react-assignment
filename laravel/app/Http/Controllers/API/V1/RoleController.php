@@ -10,12 +10,12 @@ use App\Http\Resources\RoleResource;
 use App\Interfaces\RoleInterface;
 use App\Traits\ResponseTrait;
 use Illuminate\Http\Request;
-use OpenApi\Attributes as OA; // Add this line
+use OpenApi\Attributes as OA;
 
 class RoleController extends Controller
 {
     use ResponseTrait;
-    public function __construct(protected RoleInterface $roleRepository) {}
+    public function __construct(protected RoleInterface $roleInterface) {}
 
     #[OA\Get(
         path: '/roles',
@@ -54,7 +54,7 @@ class RoleController extends Controller
     public function index(Request $request)
     {
         return RoleResource::collection(
-            $this->roleRepository->all($request->only(['search', 'per_page']))
+            $this->roleInterface->all($request->only(['search', 'per_page']))
         );
     }
 
@@ -89,7 +89,7 @@ class RoleController extends Controller
     )]
     public function show(int $id)
     {
-        $role = $this->roleRepository->find($id);
+        $role = $this->roleInterface->find($id);
 
         return $role ? new RoleResource($role) : $this->jsonResponse(false, 'Role not found.', null, 404);
     }
@@ -126,7 +126,7 @@ class RoleController extends Controller
     )]
     public function store(StoreRoleRequest $request)
     {
-        $role = $this->roleRepository->create($request->validated());
+        $role = $this->roleInterface->create($request->validated());
 
         return $this->jsonResponse(true, 'Role created successfully.', new RoleResource($role), 201);
     }
@@ -176,7 +176,7 @@ class RoleController extends Controller
     )]
     public function update(UpdateRoleRequest $request, int $id)
     {
-        $role = $this->roleRepository->update($id, $request->validated());
+        $role = $this->roleInterface->update($id, $request->validated());
 
         return $this->jsonResponse(true, 'Role updated successfully.', new RoleResource($role));
     }
@@ -212,7 +212,7 @@ class RoleController extends Controller
     )]
     public function destroy(int $id)
     {
-        $this->roleRepository->delete($id);
+        $this->roleInterface->delete($id);
 
         return $this->jsonResponse(true, 'Role deleted successfully.');
     }
@@ -267,7 +267,7 @@ class RoleController extends Controller
     )]
     public function assignPermissions(AssignPermissionsRequest $request, int $id)
     {
-        $role = $this->roleRepository->assignPermissions($id, $request->validated()['permission_ids']);
+        $role = $this->roleInterface->assignPermissions($id, $request->validated()['permission_ids']);
 
         return $this->jsonResponse(true, 'Permissions assigned successfully.', new RoleResource($role));
     }

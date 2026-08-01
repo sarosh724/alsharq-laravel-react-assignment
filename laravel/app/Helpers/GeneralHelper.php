@@ -1,14 +1,7 @@
 <?php
 
-use App\Models\Country;
-use App\Models\Page;
-use App\Models\Setting;
-use App\Models\User;
-use App\Models\UserWatch;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 
 
 function validateDateFormat($date, $format = '')

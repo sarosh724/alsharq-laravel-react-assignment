@@ -71,10 +71,10 @@ class PageRepository implements PageInterface
         }
 
         if (isset($data['cover_image'])) {
-            if ($page->cover_image) {
-                Storage::disk('public')->delete($page->cover_image);
+            $response = $this->uploadImage($data['cover_image'], 'pages');
+            if ($response['status']) {
+                $data['cover_image'] = $response['path'];
             }
-            $data['cover_image'] = Storage::disk('public')->put('pages', $data['cover_image']);
         }
 
         $page->update($data);

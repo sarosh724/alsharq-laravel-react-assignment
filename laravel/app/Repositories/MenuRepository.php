@@ -52,10 +52,6 @@ class MenuRepository implements MenuInterface
         return $response;
     }
 
-    /**
-     * Generate a unique slug, appending -1, -2, etc. if it already exists.
-     * $ignoreId excludes the current record when updating.
-     */
     protected function uniqueSlug(string $name, ?int $ignoreId = null): string
     {
         $slug = Str::slug($name);
@@ -108,10 +104,7 @@ class MenuRepository implements MenuInterface
         return (bool) $this->model->destroy($id);
     }
 
-    /**
-     * Bulk update order/parent for drag-and-drop reordering.
-     * Expects: [['id' => 1, 'parent_id' => null, 'order' => 0], ...]
-     */
+
     public function reorder(array $items): void
     {
         foreach ($items as $item) {

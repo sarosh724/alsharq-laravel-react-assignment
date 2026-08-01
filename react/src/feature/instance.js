@@ -1,6 +1,6 @@
 import { fetchBaseQuery } from "@reduxjs/toolkit/query";
 import baseUrl from "./base_url";
-import { setToken, setUserId, setUserType } from "./slice/authSlice";
+import { setToken, setUserId } from "./slice/authSlice";
 import { handleApiErrors } from "../hooks/handleApiErrors";
 
 export const baseQueryWithInterceptor = async (args, api, extraOptions) => {

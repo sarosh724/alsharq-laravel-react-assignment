@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use OpenApi\Attributes as OA; // Add this line
+use OpenApi\Attributes as OA;
 
 #[OA\Schema(
     schema: 'Role',

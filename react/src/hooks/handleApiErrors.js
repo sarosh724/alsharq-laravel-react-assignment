@@ -15,7 +15,6 @@ export const handleApiErrors = (error) => {
     return;
   }
 
-  // Validation error from Laravel (your failedValidation)
   if (error?.status === 422) {
     const message = error.data?.message || "Validation failed";
     toast.error(message, {
@@ -29,7 +28,6 @@ export const handleApiErrors = (error) => {
     return;
   }
 
-  // Optional: other common statuses (keep or remove as you like)
   if ([400, 401, 403, 404, 500].includes(error?.status)) {
     const message = error.data?.message || "Something went wrong";
     toast.error(message, {
